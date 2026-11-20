@@ -102,11 +102,19 @@ int main(int argc, char** argv) {
 	// Get the one selected
 	KffTool * tool = parse_args(argc, argv, tools);
 
-	if (tool != nullptr)
-		tool->exec();
+	// The errors of kff-cpp-api are exceptions (invalid file, file that cannot be read or written)
+	int status = 0;
+	if (tool != nullptr) {
+		try {
+			tool->exec();
+		} catch (const kff::Error & error) {
+			cerr << "kff-tools: " << error.what() << endl;
+			status = 1;
+		}
+	}
 
 	for (KffTool * tool : tools)
 		delete tool;
 
-	return 0;
+	return status;
 }

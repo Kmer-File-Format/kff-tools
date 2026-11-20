@@ -129,8 +129,9 @@ void Validate::exec() {
 			cout << "=== End of the file ===" << "\n\n";
 
 		cout << "No problem detected" << '\n';
-	} catch (const char* msg) {
-		cerr << "/!\\ " << msg << endl;
+	} catch (const kff::Error & error) {
+		// Invalid file (kff::FormatError) or file that cannot be read (kff::IoError)
+		cerr << "/!\\ " << error.what() << endl;
 		exit(1);
 	}
 }
