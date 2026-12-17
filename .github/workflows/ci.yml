@@ -3,9 +3,11 @@
 # external data and is run by hand.
 name: CI
 
+# main only receives commits already tested on dev: its pushes do not run the CI again (the
+# results of a commit are shown on every branch that contains it). Pull requests to main are tested.
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
   workflow_dispatch:
 
