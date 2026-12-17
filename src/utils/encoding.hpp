@@ -46,7 +46,7 @@ public:
 	void rev_comp(uint8_t * seq, const uint64_t seq_size) const;
 	void rev_data(uint8_t * data, const uint64_t data_size, const uint64_t nb_kmers) const;
 
-	static uint rev_position(const uint fwd_pos, const uint seq_size) {
+	static unsigned rev_position(const unsigned fwd_pos, const unsigned seq_size) {
 		return seq_size - fwd_pos - 1;
 	}
 };
@@ -119,8 +119,8 @@ public:
 		* @param binarized array where the binary version is stored.
 		* The space must be allocated outside of the function.
 		*/
-	void translate(const std::string & sequence, uint seq_size, uint8_t * binarized) const;
-	void translate(const char * sequence, uint seq_size, uint8_t * binarized) const;
+	void translate(const std::string & sequence, unsigned seq_size, uint8_t * binarized) const;
+	void translate(const char * sequence, unsigned seq_size, uint8_t * binarized) const;
 };
 
 #endif

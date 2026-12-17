@@ -106,7 +106,7 @@ public:
 private:
 	vector<uint64_t> keys;
 	vector<uint32_t> values;
-	uint bits;
+	unsigned bits;
 	size_t count;
 
 	uint64_t slot_of(uint64_t key) const {
@@ -166,7 +166,7 @@ static inline uint8_t * put_varint(uint8_t * bytes, uint64_t value) {
 /* Reads a varint written by put_varint and moves bytes after it */
 static inline uint64_t get_varint(uint8_t * & bytes) {
 	uint64_t value = 0;
-	for (uint shift=0 ; ; shift += 7) {
+	for (unsigned shift=0 ; ; shift += 7) {
 		const uint8_t byte = *(bytes++);
 		value |= static_cast<uint64_t>(byte & 0x7F) << shift;
 		if (byte < 0x80)
@@ -178,7 +178,7 @@ static inline uint64_t get_varint(uint8_t * & bytes) {
 
 
 void Bucket::exec() {
-	uint nb_mutex = 64;
+	unsigned nb_mutex = 64;
 
 	// Open the sequence stream
 	KffSeqStream stream(this->input_filename);
@@ -200,15 +200,15 @@ void Bucket::exec() {
 	vector<uint8_t> subseq(1);
 	// Bucket of each skmer of the current sequence
 	vector<uint32_t> skmer_buckets;
-	uint max_seq = 1;
+	unsigned max_seq = 1;
 	uint8_t * seq = new uint8_t[(max_seq + 3) / 4];
-	uint max_data = 1;
+	unsigned max_data = 1;
 	uint8_t * data = new uint8_t[max_data];
-	uint prev_k = 0;
+	unsigned prev_k = 0;
 	int64_t variables_idx = -1;
 	uint64_t max = 0;
-	uint cached_k = 0;
-	uint cached_data_size = 0;
+	unsigned cached_k = 0;
+	unsigned cached_data_size = 0;
 	uint64_t cached_reader_max = 0;
 
 	// Read the stream line by line
@@ -220,7 +220,7 @@ void Bucket::exec() {
 			break;
 		else if (nb_kmers < 0) {
 			// Seq buffer update
-			uint new_seq_size = stream.reader.k + stream.reader.max - 1;
+			unsigned new_seq_size = stream.reader.k + stream.reader.max - 1;
 			if (new_seq_size > max_seq) {
 				delete[] seq;
 				max_seq = new_seq_size;
@@ -228,7 +228,7 @@ void Bucket::exec() {
 			}
 
 			// Data buffer update
-			uint new_data_size = stream.reader.max * stream.reader.data_size;
+			unsigned new_data_size = stream.reader.max * stream.reader.data_size;
 			if (new_data_size > max_data) {
 				delete[] data;
 				max_data = new_data_size;
@@ -237,9 +237,9 @@ void Bucket::exec() {
 			continue;
 		}
 
-		uint k = stream.reader.k;
-		uint data_size = stream.reader.data_size;
-		uint seq_size = k - 1 + nb_kmers;
+		unsigned k = stream.reader.k;
+		unsigned data_size = stream.reader.data_size;
+		unsigned seq_size = k - 1 + nb_kmers;
 		if (k != prev_k) {
 			prev_k = k;
 			delete searcher;
@@ -280,7 +280,7 @@ void Bucket::exec() {
 		skmer_buckets.resize(skmers.size());
 		for (size_t sk_idx=0 ; sk_idx<skmers.size() ; sk_idx++) {
 			const skmer & sk = skmers[sk_idx];
-			uint mutex_idx = sk.minimizer % nb_mutex;
+			unsigned mutex_idx = sk.minimizer % nb_mutex;
 			uint32_t bucket_idx = bucket_index.find(sk.minimizer);
 			// New bucket
 			if (bucket_idx == MinimizerIndex::none) {
@@ -315,10 +315,10 @@ void Bucket::exec() {
 			const skmer & sk = skmers[sk_idx];
 			const uint32_t bucket_idx = skmer_buckets[sk_idx];
 
-			uint mini_pos = k + 2;
+			unsigned mini_pos = k + 2;
 			// Get the subsequence
 			subsequence(seq, seq_size, subseq.data(), sk.start_position, sk.stop_position);
-			uint subseq_size = sk.stop_position - sk.start_position + 1;
+			unsigned subseq_size = sk.stop_position - sk.start_position + 1;
 			if (sk.minimizer_position >= 0) {
 				mini_pos = sk.minimizer_position - sk.start_position;
 			}
@@ -361,7 +361,7 @@ void Bucket::exec() {
 	std::string meta = "Merged file";
 	outfile.write_metadata(meta.length(), (uint8_t *)meta.c_str());
 
-	for (uint mutex_idx=0 ; mutex_idx<nb_mutex ; mutex_idx++)
+	for (unsigned mutex_idx=0 ; mutex_idx<nb_mutex ; mutex_idx++)
 		for (auto& it: buckets[mutex_idx]) {
 			BucketSection & section = sections[it.second];
 			const BucketVariables & vars = variable_sets[section.variables];

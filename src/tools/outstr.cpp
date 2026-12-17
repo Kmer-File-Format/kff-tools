@@ -30,16 +30,16 @@ char * outstr_write_data(const uint8_t * data, size_t data_size, char * out) {
 		return out;
 	else if (data_size < 8) {
 		// Value accumulated on an unsigned int (bytes beyond 32 bits are lost)
-		uint val = data[0];
-		for (uint i=1 ; i<data_size ; i++) {
+		unsigned val = data[0];
+		for (unsigned i=1 ; i<data_size ; i++) {
 			val <<= 8;
 			val += data[i];
 		}
 		return std::to_chars(out, out + 10, val).ptr;
 	} else {
-		for (uint i=0 ; i<data_size ; i++) {
+		for (unsigned i=0 ; i<data_size ; i++) {
 			*(out++) = '[';
-			out = std::to_chars(out, out + 3, (uint)data[i]).ptr;
+			out = std::to_chars(out, out + 3, (unsigned)data[i]).ptr;
 			*(out++) = ']';
 		}
 		return out;
@@ -97,7 +97,7 @@ bool inf_eq(uint8_t * seq1, uint8_t * seq2, uint64_t size) {
 		return byte_seq1 < byte_seq2;
 
 	// Test all remaining bytes
-	for (uint idx=1 ; idx<nb_bytes ; idx++)
+	for (unsigned idx=1 ; idx<nb_bytes ; idx++)
 		if (seq1[idx] != seq2[idx])
 			return seq1[idx] < seq2[idx];
 

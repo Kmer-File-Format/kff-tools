@@ -25,7 +25,7 @@ const lest::test module[] = {
 
                 EXPECT( col.nc_tree.size() == expected_keys.size() );
 
-                for (uint i=0 ; i<expected_keys.size() ; i++) {
+                for (unsigned i=0 ; i<expected_keys.size() ; i++) {
                     EXPECT( col.nc_tree[i].first == expected_keys[i] );
                     EXPECT( col.nc_tree[i].second == 0u );
                 }
@@ -44,7 +44,7 @@ const lest::test module[] = {
 
                 EXPECT( col.nc_tree.size() == expected_keys.size() );
 
-                for (uint i=0 ; i<expected_keys.size() ; i++) {
+                for (unsigned i=0 ; i<expected_keys.size() ; i++) {
                     EXPECT( col.nc_tree[i].first == expected_keys[i] );
                     EXPECT( col.nc_tree[i].second == 0u );
                 }

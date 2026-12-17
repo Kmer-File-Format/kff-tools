@@ -31,7 +31,7 @@ void Split::exec() {
 	long buffer_size = 1048576; // 1 MB
 	uint8_t buffer[1048576];
 
-	uint idx = 0;
+	unsigned idx = 0;
 	char section_type = input_file.read_section_type();
 	while (input_file.tellp() != input_file.end_position) {
 		if (section_type == 'v') {

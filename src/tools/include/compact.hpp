@@ -86,15 +86,15 @@ private:
 
 
 public:
-	uint k;
-	uint m;
-	uint data_size;
-	uint mini_pos_size;
-	uint bytes_compacted;
-	uint offset_idx;
+	unsigned k;
+	unsigned m;
+	unsigned data_size;
+	unsigned mini_pos_size;
+	unsigned bytes_compacted;
+	unsigned offset_idx;
 	bool sorted;
 	// Number of sections compacted in parallel
-	uint nb_threads;
+	unsigned nb_threads;
 
 	uint8_t * kmer_buffer;
 	uint64_t buffer_size;
@@ -172,7 +172,7 @@ public:
 	 * 
 	 * @return The minimizer position inside of the kmer
 	 **/
-	uint mini_pos_from_buffer(const uint8_t * kmer) const;
+	unsigned mini_pos_from_buffer(const uint8_t * kmer) const;
 	
 	std::vector<std::vector<uint8_t *> > prepare_kmer_matrix(Section_Minimizer & sm);
 	std::vector<std::vector<uint8_t *> > prepare_kmer_matrix(const CompactSection & section);

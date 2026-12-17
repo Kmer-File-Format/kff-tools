@@ -13,8 +13,8 @@ using namespace std;
 
 namespace {
 
-vector<pair<uint64_t, uint64_t> > reference_pair_kmers(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2, uint k, uint m) {
-	const uint nb_nucl = k - m;
+vector<pair<uint64_t, uint64_t> > reference_pair_kmers(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2, unsigned k, unsigned m) {
+	const unsigned nb_nucl = k - m;
     vector<pair<uint64_t, uint64_t> > pairs;
 	pairs.reserve(max(column1.size(), column2.size()));
 
@@ -58,13 +58,13 @@ vector<pair<uint64_t, uint64_t> > reference_pair_kmers(const vector<uint8_t *> &
 
 
 /** Nucleotide i of a right aligned kmer */
-uint8_t get_nucleotide(const vector<uint8_t> & kmer, uint nb_nucl, uint i) {
-	const uint pos = (4 - nb_nucl % 4) % 4 + i;
+uint8_t get_nucleotide(const vector<uint8_t> & kmer, unsigned nb_nucl, unsigned i) {
+	const unsigned pos = (4 - nb_nucl % 4) % 4 + i;
 	return (kmer[pos / 4] >> (2 * (3 - pos % 4))) & 3;
 }
 
-void set_nucleotide(vector<uint8_t> & kmer, uint nb_nucl, uint i, uint8_t nucl) {
-	const uint pos = (4 - nb_nucl % 4) % 4 + i;
+void set_nucleotide(vector<uint8_t> & kmer, unsigned nb_nucl, unsigned i, uint8_t nucl) {
+	const unsigned pos = (4 - nb_nucl % 4) % 4 + i;
 	kmer[pos / 4] &= ~(3 << (2 * (3 - pos % 4)));
 	kmer[pos / 4] |= nucl << (2 * (3 - pos % 4));
 }
@@ -76,7 +76,7 @@ const lest::test module[] = {
 	CASE("Compact::pair_kmers gives the pairs of the original version") {
 		mt19937_64 rnd(54);
 		for (int test = 0; test < 2000; test++) {
-			const uint nb_nucl = 1 + rnd() % (test % 5 == 0 ? 70 : 36);
+			const unsigned nb_nucl = 1 + rnd() % (test % 5 == 0 ? 70 : 36);
 			Compact comp;
 			comp.m = 1 + rnd() % 10;
 			comp.k = comp.m + nb_nucl;
@@ -106,7 +106,7 @@ const lest::test module[] = {
 				for (uint8_t & b : kmer) b = rnd();
 				if (nb1 > 0 and rnd() % 4 != 0) {
 					const vector<uint8_t> & left = storage[rnd() % nb1];
-					for (uint i = 0; i + 1 < nb_nucl; i++)
+					for (unsigned i = 0; i + 1 < nb_nucl; i++)
 						set_nucleotide(kmer, nb_nucl, i, get_nucleotide(left, nb_nucl, i + 1));
 					if (nb_nucl > 34 and rnd() % 3 == 0)
 						set_nucleotide(kmer, nb_nucl, rnd() % (nb_nucl - 33), rnd() % 4);

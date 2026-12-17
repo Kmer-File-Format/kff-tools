@@ -119,7 +119,7 @@ int64_t ref_kmer_minimizer_compute(MinimizerSearcher & ms, const uint8_t * seq, 
 }
 
 
-vector<skmer> ref_get_skmers(MinimizerSearcher & ms, const uint8_t * seq, const uint seq_size) {
+vector<skmer> ref_get_skmers(MinimizerSearcher & ms, const uint8_t * seq, const unsigned seq_size) {
 	uint64_t unused_mini = 0;
 	bool unused_multi = false;
 	uint64_t unused_left = 0;
@@ -255,12 +255,12 @@ const lest::test module[] = {
 		uint8_t encodings[2][4] = {{0, 1, 3, 2}, {3, 2, 0, 1}};
 		for (int test = 0; test < 3000; test++) {
 			uint8_t * encoding = encodings[test % 2];
-			const uint m = 1 + rnd() % 31;
-			const uint k = m + 1 + rnd() % (test % 5 == 0 ? 40 : 15);
+			const unsigned m = 1 + rnd() % 31;
+			const unsigned k = m + 1 + rnd() % (test % 5 == 0 ? 40 : 15);
 			const size_t n = k + rnd() % 300;
 			// Random sequence, low complexity in some tests (many equal minimizer candidates)
 			vector<uint8_t> nucl(n);
-			const uint alphabet = test % 3 == 0 ? 1 + rnd() % 2 : 4;
+			const unsigned alphabet = test % 3 == 0 ? 1 + rnd() % 2 : 4;
 			for (uint8_t & x : nucl) x = rnd() % alphabet;
 			if (test % 7 == 0)
 				for (size_t i = 0; i < n; i++)

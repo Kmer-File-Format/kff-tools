@@ -50,12 +50,12 @@ private:
   std::fstream fs;
   Binarizer bz;
 
-  uint buffer_size;
+  unsigned buffer_size;
   uint8_t * seq_buffer;
   uint8_t * data_buffer;
 
-  uint k;
-  uint data_size;
+  unsigned k;
+  unsigned data_size;
   bool data_present;
 
   string delimiter;
@@ -67,7 +67,7 @@ private:
   vector<uint8_t> line_data;
 
 public:
-  TxtSeqStream(const std::string filename, const uint8_t encoding[4], uint k, uint data_size, string delim, string data_delim) 
+  TxtSeqStream(const std::string filename, const uint8_t encoding[4], unsigned k, unsigned data_size, string delim, string data_delim) 
       : fs(filename, std::fstream::in)
       , bz(encoding)
       , buffer_size(1024)
@@ -84,7 +84,7 @@ public:
     delete[] this->data_buffer;
   }
 
-	uint next_sequence(uint8_t * & seq, uint8_t * & data) {
+	unsigned next_sequence(uint8_t * & seq, uint8_t * & data) {
 		// Verify stream integrity
 		if (not this->fs)
 			return 0;
@@ -106,7 +106,7 @@ public:
 			}
 		}
 
-		uint nb_kmers = seq_size - k + 1;
+		unsigned nb_kmers = seq_size - k + 1;
 
 		// Update buffers
 		if (seq_size > this->buffer_size * 4) {
@@ -127,10 +127,10 @@ public:
 			data = this->line_data.data();
 			char * str_data = (char *)line.c_str() + seq_size + 1;
 
-			for (uint i=0 ; i<nb_kmers ; i++) {
+			for (unsigned i=0 ; i<nb_kmers ; i++) {
 				unsigned long count = strtoul(str_data, &str_data, 10);
 				str_data += 1;
-				for (uint d=0 ; d<this->data_size ; d++) {
+				for (unsigned d=0 ; d<this->data_size ; d++) {
 					data[data_size * i + (data_size-1-d)] = (uint8_t)count & 0xFF;
 					count >>= 8;
 				}
@@ -140,7 +140,7 @@ public:
 		return seq_size;
 	}
 
-	int next_sequence(uint8_t * & seq, uint max_seq_size, uint8_t * & data, uint max_data_size) {
+	int next_sequence(uint8_t * & seq, unsigned max_seq_size, uint8_t * & data, unsigned max_data_size) {
 		return this->next_sequence(seq, data);
   }
 };
@@ -170,25 +170,25 @@ void Instr::exec() {
 	uint8_t * sub_seq = new uint8_t[(max_kmerseq + k - 1 + 3) / 4 + 1];
 	// Data of the kmers of the line (array owned by the stream)
 	uint8_t * data = nullptr;
-	uint seq_size = 0;
+	unsigned seq_size = 0;
 	// read the next line from the txt file
 	while ((seq_size = stream.next_sequence(seq, data)) > 0) {
 		// Sequence too small
 		if (seq_size < k)
 			continue;
 		
-		uint nb_kmers = seq_size - this->k + 1;
+		unsigned nb_kmers = seq_size - this->k + 1;
 		// Full sequence copy
 		if (nb_kmers <= this->max_kmerseq) {
 			sr.write_compacted_sequence(seq, seq_size, data);
 		} else {
 			// Sequence saved slice per slice
-			uint first_nucl = 0;
+			unsigned first_nucl = 0;
 			while (nb_kmers > 0) {
-				uint nb_kmer_copied = min(nb_kmers, this->max_kmerseq);
-				uint copy_size = nb_kmer_copied + (k - 1);
+				unsigned nb_kmer_copied = min(nb_kmers, this->max_kmerseq);
+				unsigned copy_size = nb_kmer_copied + (k - 1);
 				
-				uint last_nucl = first_nucl + (copy_size - 1);
+				unsigned last_nucl = first_nucl + (copy_size - 1);
 				subsequence(seq, seq_size, sub_seq, first_nucl, last_nucl);
 				// Data of the kmers of the slice (the first kmer starts at first_nucl)
 				uint8_t * slice_data = data == nullptr ? nullptr : data + (size_t)first_nucl * data_size;
@@ -238,14 +238,14 @@ void Instr::exec() {
 // 	uint8_t * seq;
 // 	uint8_t * sub_seq = new uint8_t[(max_kmerseq + 3) / 4];
 // 	uint8_t * data = new uint8_t[data_size];
-// 	uint seq_size = 0;
+// 	unsigned seq_size = 0;
 // 	// read the next line from the txt file
 // 	while ((seq_size = stream.next_sequence(seq, data)) > 0) {
 // 		// Sequence too small
 // 		if (seq_size < k)
 // 			continue;
 		
-// 		uint nb_kmers = seq_size - this->k + 1;
+// 		unsigned nb_kmers = seq_size - this->k + 1;
 // 		// Full sequence copy
 // 		if (nb_kmers <= this->max_kmerseq) {
 // 			sr.write_compacted_sequence(seq, seq_size, data);
@@ -253,12 +253,12 @@ void Instr::exec() {
 // 		}
 
 // 		// Sequence saved slice per slice
-// 		uint first_nucl = 0;
+// 		unsigned first_nucl = 0;
 // 		while (nb_kmers > 0) {
-// 			uint nb_kmer_copied = min(nb_kmers, this->max_kmerseq);
-// 			uint copy_size = nb_kmer_copied + (k - 1);
+// 			unsigned nb_kmer_copied = min(nb_kmers, this->max_kmerseq);
+// 			unsigned copy_size = nb_kmer_copied + (k - 1);
 			
-// 			uint last_nucl = first_nucl + (copy_size - 1);
+// 			unsigned last_nucl = first_nucl + (copy_size - 1);
 // 			subsequence(seq, seq_size, sub_seq, first_nucl, last_nucl);
 // 			first_nucl = last_nucl + 1 - (k - 1);
 

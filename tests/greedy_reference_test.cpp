@@ -13,8 +13,8 @@ using namespace std;
 
 namespace {
 
-vector<pair<uint8_t *, uint8_t *> > reference_greedy_assembly(vector<vector<uint8_t *> > & kmers, uint k, uint m) {
-	uint nb_nucl = k - m;
+vector<pair<uint8_t *, uint8_t *> > reference_greedy_assembly(vector<vector<uint8_t *> > & kmers, unsigned k, unsigned m) {
+	unsigned nb_nucl = k - m;
 	vector<pair<uint8_t *, uint8_t *> > assembly;
 
 	// Index kmers from the 0th set
@@ -31,7 +31,7 @@ vector<pair<uint8_t *, uint8_t *> > reference_greedy_assembly(vector<vector<uint
 	};
 	vector<Candidate> index;
 
-	for (uint i=0 ; i<nb_nucl ; i++) {
+	for (unsigned i=0 ; i<nb_nucl ; i++) {
 		// Index kmers in ith set
 		index.clear();
 		for (uint8_t * kmer : kmers[i]) {
@@ -112,8 +112,8 @@ vector<vector<uint8_t *> > reference_pairs_to_paths(const vector<pair<uint8_t *,
 	// Path of the last kmer of each path, indexed by the position of the kmer in the kmer
 	// buffer. 0 for the other kmers (the default value of the previous std::unordered_map).
 	const uint64_t record_size = comp.bytes_compacted + comp.data_size + comp.mini_pos_size;
-	vector<uint> path_registry(comp.next_free / record_size + 1, 0);
-	auto registry = [&](uint8_t * kmer) -> uint & {
+	vector<unsigned> path_registry(comp.next_free / record_size + 1, 0);
+	auto registry = [&](uint8_t * kmer) -> unsigned & {
 		return path_registry[(kmer - comp.kmer_buffer) / record_size];
 	};
 
@@ -123,12 +123,12 @@ vector<vector<uint8_t *> > reference_pairs_to_paths(const vector<pair<uint8_t *,
 			registry(p.second) = paths.size();
 			paths.emplace_back(vector<uint8_t *>());
 
-			uint vec_idx = registry(p.second);
+			unsigned vec_idx = registry(p.second);
 			paths[vec_idx].push_back(p.second);
 		}
 		// Extending existing path
 		else {
-			uint vec_idx = registry(p.first);
+			unsigned vec_idx = registry(p.first);
 			paths[vec_idx].push_back(p.second);
 			registry(p.first) = 0;
 			registry(p.second) = vec_idx;
@@ -200,7 +200,7 @@ const lest::test module[] = {
 	CASE("Compact::pairs_to_paths gives the paths of the original version") {
 		mt19937_64 rnd(59);
 		for (int test = 0; test < 800; test++) {
-			const uint nb_nucl = 2 + rnd() % 30;
+			const unsigned nb_nucl = 2 + rnd() % 30;
 			Compact comp;
 			comp.m = 1 + rnd() % 10;
 			comp.k = comp.m + nb_nucl;
@@ -211,7 +211,7 @@ const lest::test module[] = {
 			vector<vector<long> > positions(nb_nucl + 1);
 			vector<vector<uint8_t> > previous;
 			vector<uint8_t> data(1);
-			for (uint col = 0; col <= nb_nucl; col++) {
+			for (unsigned col = 0; col <= nb_nucl; col++) {
 				vector<vector<uint8_t> > current;
 				for (size_t x = rnd() % (test % 10 == 0 ? 200 : 15); x > 0; x--) {
 					vector<uint8_t> nucl(nb_nucl);
@@ -231,7 +231,7 @@ const lest::test module[] = {
 				previous = current;
 			}
 			vector<vector<uint8_t *> > matrix(nb_nucl + 1);
-			for (uint col = 0; col <= nb_nucl; col++)
+			for (unsigned col = 0; col <= nb_nucl; col++)
 				for (long pos : positions[col])
 					matrix[col].push_back(comp.kmer_buffer + pos);
 

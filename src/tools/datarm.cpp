@@ -78,12 +78,12 @@ void DataRm::exec() {
 			// Buffer update
 			if (nucl_buffer_changed) {
 				delete[] nucleotides;
-				uint max_nucl = outfile.global_vars["k"] + outfile.global_vars["max"] - 1;
+				unsigned max_nucl = outfile.global_vars["k"] + outfile.global_vars["max"] - 1;
 				nucleotides = new uint8_t[max_nucl / 4 + 1];
 			}
 			if (data_buffer_changed) {
 				delete[] data;
-				uint nb_data = outfile.global_vars["max"];
+				unsigned nb_data = outfile.global_vars["max"];
 				data = new uint8_t[nb_data * real_data_size];
 			}
 		}
@@ -99,8 +99,8 @@ void DataRm::exec() {
 
 			// Rewrite block per block
 			uint64_t k = outfile.global_vars["k"];
-			for (uint i=0 ; i<in_section.nb_blocks ; i++) {
-				uint nb_kmers = in_section.read_compacted_sequence(nucleotides, data);
+			for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
+				unsigned nb_kmers = in_section.read_compacted_sequence(nucleotides, data);
 				out_section.write_compacted_sequence(nucleotides, k + nb_kmers - 1, nullptr);
 			}
 
@@ -114,17 +114,17 @@ void DataRm::exec() {
 			Section_Minimizer out_section(&outfile);
 
 			// Rewrite the minimizer
-			uint k = outfile.global_vars["k"];
-			uint m = outfile.global_vars["m"];
+			unsigned k = outfile.global_vars["k"];
+			unsigned m = outfile.global_vars["m"];
 			out_section.write_minimizer(in_section.minimizer);
 
 			// Rewrite block per block
-			for (uint i=0 ; i<in_section.nb_blocks ; i++) {
+			for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
 				// Read
 				uint64_t mini_pos;
-				uint nb_kmers = in_section.read_compacted_sequence_without_mini(nucleotides, data, mini_pos);
+				unsigned nb_kmers = in_section.read_compacted_sequence_without_mini(nucleotides, data, mini_pos);
 				// Write
-				uint nucl_size = k - m + nb_kmers - 1;
+				unsigned nucl_size = k - m + nb_kmers - 1;
 				out_section.write_compacted_sequence_without_mini(nucleotides, nucl_size, mini_pos, nullptr);
 			}
 

@@ -17,14 +17,14 @@ const lest::test module[] = {
 	CASE("Compact interleaved keys follow interleaved_compare_kmers") {
 		mt19937_64 rnd(50);
 		for (int config = 0; config < 400; config++) {
-			const uint nb_nucl = 1 + rnd() % 64;
+			const unsigned nb_nucl = 1 + rnd() % 64;
 			Compact comp;
 			comp.m = 1 + rnd() % 15;
 			comp.k = comp.m + nb_nucl;
 			comp.data_size = rnd() % 3;
 			comp.mini_pos_size = 1 + rnd() % 2;
 			comp.bytes_compacted = (nb_nucl + 3) / 4;
-			const uint mini_pos = rnd() % (nb_nucl + 1);
+			const unsigned mini_pos = rnd() % (nb_nucl + 1);
 
 			// Random kmers (random padding bits), some of them equal or almost equal
 			vector<long> positions;

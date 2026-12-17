@@ -47,7 +47,7 @@ void Translate::cli_prepare(CLI::App * app) {
 void Translate::exec() {
 	// Prepare the destination encoding
 	uint8_t dest_encoding[4];
-	for (uint char_idx=0 ; char_idx<4 ; char_idx++) {
+	for (unsigned char_idx=0 ; char_idx<4 ; char_idx++) {
 		char n = encoding_str[char_idx];
 		switch(n) {
 		case 'A':
@@ -116,12 +116,12 @@ void Translate::exec() {
 			// Buffer updates
 			if (nucl_buffer_changed) {
 				delete[] nucleotides;
-				uint max_nucl = outfile.global_vars["k"] + outfile.global_vars["max"] - 1;
+				unsigned max_nucl = outfile.global_vars["k"] + outfile.global_vars["max"] - 1;
 				nucleotides = new uint8_t[max_nucl / 4 + 1];
 			}
 			if (data_buffer_changed) {
 				delete[] data;
-				uint nb_data = outfile.global_vars["max"];
+				unsigned nb_data = outfile.global_vars["max"];
 				data = new uint8_t[nb_data * outfile.global_vars["data_size"]];
 			}
 		}
@@ -151,9 +151,9 @@ void Translate::exec() {
 
 			// Translate block per block
 			uint64_t k = outfile.global_vars["k"];
-			for (uint i=0 ; i<in_section.nb_blocks ; i++) {
-				uint nb_kmers = in_section.read_compacted_sequence(nucleotides, data);
-				uint size = k + nb_kmers - 1;
+			for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
+				unsigned nb_kmers = in_section.read_compacted_sequence(nucleotides, data);
+				unsigned size = k + nb_kmers - 1;
 				size = size % 4 == 0 ? size / 4 : size / 4 + 1;
 				translator.translate(nucleotides, size);
 				out_section.write_compacted_sequence(nucleotides, k + nb_kmers - 1, data);
@@ -169,20 +169,20 @@ void Translate::exec() {
 			Section_Minimizer out_section(&outfile);
 
 			// translate and write the minimizer
-			uint k = outfile.global_vars["k"];
-			uint m = outfile.global_vars["m"];
-			uint size = m % 4 == 0 ? m / 4 : m / 4 + 1;
+			unsigned k = outfile.global_vars["k"];
+			unsigned m = outfile.global_vars["m"];
+			unsigned size = m % 4 == 0 ? m / 4 : m / 4 + 1;
 			translator.translate(in_section.minimizer, size);
 			out_section.write_minimizer(in_section.minimizer);
 
 			// Translate block per block
-			for (uint i=0 ; i<in_section.nb_blocks ; i++) {
+			for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
 				// Read
 				uint64_t mini_pos;
-				uint nb_kmers = in_section.read_compacted_sequence_without_mini(nucleotides, data, mini_pos);
+				unsigned nb_kmers = in_section.read_compacted_sequence_without_mini(nucleotides, data, mini_pos);
 				// Translate
-				uint nucl_size = k - m + nb_kmers - 1;
-				uint byte_size = nucl_size % 4 == 0 ? nucl_size / 4 : nucl_size / 4 + 1;
+				unsigned nucl_size = k - m + nb_kmers - 1;
+				unsigned byte_size = nucl_size % 4 == 0 ? nucl_size / 4 : nucl_size / 4 + 1;
 				translator.translate(nucleotides, byte_size);
 				// Write
 				out_section.write_compacted_sequence_without_mini(nucleotides, nucl_size, mini_pos, data);

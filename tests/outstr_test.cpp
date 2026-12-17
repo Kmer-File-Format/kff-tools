@@ -15,16 +15,16 @@ string reference_format_data(uint8_t * data, size_t data_size) {
 	if (data_size == 0)
 		return "";
 	else if (data_size < 8) {
-		uint val = data[0];
-		for (uint i=1 ; i<data_size ; i++) {
+		unsigned val = data[0];
+		for (unsigned i=1 ; i<data_size ; i++) {
 			val <<= 8;
 			val += data[i];
 		}
 		return std::to_string(val);
 	} else {
 		string val = "";
-		for (uint i=0 ; i<data_size ; i++) {
-			val += "[" + std::to_string((uint)data[i]) + "]";
+		for (unsigned i=0 ; i<data_size ; i++) {
+			val += "[" + std::to_string((unsigned)data[i]) + "]";
 		}
 		return val;
 	}

@@ -19,10 +19,10 @@ private:
 	uint8_t * data_buffer;
 	uint8_t * copy_buffer;
 
-	uint complement[4];
+	unsigned complement[4];
 
 public:
-	uint m;
+	unsigned m;
 	bool singleside;
 
 	Bucket(uint8_t m=2, bool revcomp=true);
@@ -32,7 +32,7 @@ public:
 	void exec();
 
 	void bucketize(uint8_t * kmer, uint8_t * data, uint64_t k);
-	uint get_minimizer(const uint8_t * kmer, const uint64_t k, int & position) const;
+	unsigned get_minimizer(const uint8_t * kmer, const uint64_t k, int & position) const;
 };
 
 #endif
