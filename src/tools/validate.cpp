@@ -49,18 +49,18 @@ void Validate::exec() {
 		if (verbose) {
 			cout << "=== Header ===" << '\n';
 			// Important values
-			cout << "-> KFF file version " << (uint)infile.major_version << "." << (uint)infile.minor_version << '\n';
-			cout << "-> Encoding: A=" << (uint)infile.encoding[0] << " C=" << (uint)infile.encoding[1] << " G=" << (uint)infile.encoding[2] << " T=" << (uint)infile.encoding[3] << '\n';
-			cout << "-> Uniqueness: " << (uint)infile.uniqueness << '\n';
-			cout << "-> Canonicity: " << (uint)infile.canonicity << '\n';
+			cout << "-> KFF file version " << (unsigned)infile.major_version << "." << (unsigned)infile.minor_version << '\n';
+			cout << "-> Encoding: A=" << (unsigned)infile.encoding[0] << " C=" << (unsigned)infile.encoding[1] << " G=" << (unsigned)infile.encoding[2] << " T=" << (unsigned)infile.encoding[3] << '\n';
+			cout << "-> Uniqueness: " << (unsigned)infile.uniqueness << '\n';
+			cout << "-> Canonicity: " << (unsigned)infile.canonicity << '\n';
 
 
 			// Metadata
-			cout << "-> Metadata (" << ((uint)infile.metadata_size) << "B)" << '\n';
+			cout << "-> Metadata (" << ((unsigned)infile.metadata_size) << "B)" << '\n';
 			uint8_t * metadata = new uint8_t[infile.metadata_size];
 			infile.read_metadata(metadata);
-			for (uint i=0 ; i<infile.metadata_size ; i++) {
-				cout << (uint)metadata[i] << "\t";
+			for (unsigned i=0 ; i<infile.metadata_size ; i++) {
+				cout << (unsigned)metadata[i] << "\t";
 				if (i % 16 == 15)
 					cout << '\n';
 			}
@@ -107,7 +107,7 @@ void Validate::exec() {
 			}
 			// Unknown section
 			else {
-				cerr << "/!\\ Unknown section " << section_type << " (uint value " << (uint)section_type << ")" << endl;
+				cerr << "/!\\ Unknown section " << section_type << " (uint value " << (unsigned)section_type << ")" << endl;
 				exit(1);
 			}
 
@@ -139,16 +139,16 @@ void Validate::exec() {
 bool Validate::is_valid_r_section(Kff_file & infile) {
 	Section_Raw sr(&infile);
 
-	uint k = infile.global_vars["k"];
-	uint max = infile.global_vars["max"];
-	uint data_size = infile.global_vars["data_size"];
+	unsigned k = infile.global_vars["k"];
+	unsigned max = infile.global_vars["max"];
+	unsigned data_size = infile.global_vars["data_size"];
 
 	if (verbose) {
 		cout << "Start Byte " << sr.beginning << '\n';
 		cout << "-> Number of blocks: " << sr.nb_blocks << '\n';
 	}
 
-	uint max_nucl = k + max - 1;
+	unsigned max_nucl = k + max - 1;
 	uint8_t * seq_bytes = new uint8_t[max_nucl / 4 + 1];
 	uint8_t * data_bytes = new uint8_t[data_size * max];
 	string text;
@@ -158,7 +158,7 @@ bool Validate::is_valid_r_section(Kff_file & infile) {
 			cerr << "/!\\ End of the file reached before the end of the section." << endl;
 			exit(1);
 		}
-		uint nb_kmers = sr.read_compacted_sequence(seq_bytes, data_bytes);
+		unsigned nb_kmers = sr.read_compacted_sequence(seq_bytes, data_bytes);
 
 		if (nb_kmers == 0) {
 			cerr << "Block containing 0 kmer detected." << endl;
@@ -176,12 +176,12 @@ bool Validate::is_valid_r_section(Kff_file & infile) {
 
 			if (data_size != 0) {
 				text += "data array: ";
-				for (uint i_data=0 ; i_data<nb_kmers ; i_data++) {
+				for (unsigned i_data=0 ; i_data<nb_kmers ; i_data++) {
 					if (i_data > 0)
 						text += ",\t";
 
 					text += '[';
-					for (uint b_idx=0 ; b_idx<data_size ; b_idx++) {
+					for (unsigned b_idx=0 ; b_idx<data_size ; b_idx++) {
 						if (b_idx > 0)
 							text += '\t';
 						append_uint(text, data_bytes[data_size*i_data+b_idx]);
@@ -204,10 +204,10 @@ bool Validate::is_valid_r_section(Kff_file & infile) {
 bool Validate::is_valid_m_section(Kff_file & infile) {
 	Section_Minimizer sm(&infile);
 
-	uint k = infile.global_vars["k"];
-	uint m = infile.global_vars["m"];
-	uint max = infile.global_vars["max"];
-	uint data_size = infile.global_vars["data_size"];
+	unsigned k = infile.global_vars["k"];
+	unsigned m = infile.global_vars["m"];
+	unsigned max = infile.global_vars["max"];
+	unsigned data_size = infile.global_vars["data_size"];
 
 	if (verbose) {
 		cout << "Start Byte " << sm.beginning << '\n';
@@ -216,18 +216,18 @@ bool Validate::is_valid_m_section(Kff_file & infile) {
 		cout << '\n';
 	}
 
-	uint max_nucl = k - m + max - 1;
+	unsigned max_nucl = k - m + max - 1;
 	uint8_t * seq_bytes = new uint8_t[max_nucl / 4 + 1];
 	uint8_t * data_bytes = new uint8_t[data_size * max];
 	string text, seq;
 
-	for (uint i=0 ; i<sm.nb_blocks ; i++) {
+	for (unsigned i=0 ; i<sm.nb_blocks ; i++) {
 		if (infile.tellp() >= infile.end_position) {
 			cerr << "/!\\ End of the file reached before the end of the section." << endl;
 			return false;
 		}
 		uint64_t mini_pos;
-		uint nb_kmers = sm.read_compacted_sequence_without_mini(seq_bytes, data_bytes, mini_pos);
+		unsigned nb_kmers = sm.read_compacted_sequence_without_mini(seq_bytes, data_bytes, mini_pos);
 
 		if (nb_kmers == 0) {
 			cerr << "Block containing 0 kmer detected." << endl;
@@ -257,9 +257,9 @@ bool Validate::is_valid_m_section(Kff_file & infile) {
 			text += '\n';
 			if (data_size != 0) {
 				text += "data array: ";
-				for (uint i_data=0 ; i_data<nb_kmers ; i_data++) {
+				for (unsigned i_data=0 ; i_data<nb_kmers ; i_data++) {
 					text += '[';
-					for (uint b_idx=0 ; b_idx<data_size ; b_idx++) {
+					for (unsigned b_idx=0 ; b_idx<data_size ; b_idx++) {
 						if (b_idx > 0)
 							text += '\t';
 						append_uint(text, data_bytes[data_size*i_data+b_idx]);

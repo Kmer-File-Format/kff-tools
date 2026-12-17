@@ -14,9 +14,9 @@ private:
 	std::string input_filename;
 	std::string output_filename;
 
-	uint data_size;
-	uint k;
-	uint max_kmerseq;
+	unsigned data_size;
+	unsigned k;
+	unsigned max_kmerseq;
 
 	std::string delimiter;
   std::string data_delimiter;

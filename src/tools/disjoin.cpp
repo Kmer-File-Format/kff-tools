@@ -40,7 +40,7 @@ void Disjoin::exec() {
 
 	// Prepare sequence buffer
 	uint8_t * nucleotide_shifts[4];
-	for (uint i=0 ; i<4 ; i++)
+	for (unsigned i=0 ; i<4 ; i++)
 		nucleotide_shifts[i] = new uint8_t[1];
 	uint8_t * data = new uint8_t[1];
 	uint64_t real_max = 1;
@@ -81,8 +81,8 @@ void Disjoin::exec() {
 
 			// Buffer update
 			if (nucl_buffer_changed) {
-				uint max_nucl = outfile.global_vars["k"] + real_max - 1;
-				for (uint i=0 ; i<4 ; i++) {
+				unsigned max_nucl = outfile.global_vars["k"] + real_max - 1;
+				for (unsigned i=0 ; i<4 ; i++) {
 					delete[] nucleotide_shifts[i];
 					nucleotide_shifts[i] = new uint8_t[max_nucl / 4 + 1];
 				}
@@ -104,23 +104,23 @@ void Disjoin::exec() {
 
 			// Rewrite block per block
 			uint64_t k = outfile.global_vars["k"];
-			for (uint i=0 ; i<in_section.nb_blocks ; i++) {
+			for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
 				// Read the block.
-				uint nb_kmers = in_section.read_compacted_sequence(nucleotide_shifts[0], data);
-				uint seq_nucl = k + nb_kmers - 1;
-				uint useful_bytes = seq_nucl%4==0 ? seq_nucl/4 : seq_nucl/4+1;
+				unsigned nb_kmers = in_section.read_compacted_sequence(nucleotide_shifts[0], data);
+				unsigned seq_nucl = k + nb_kmers - 1;
+				unsigned useful_bytes = seq_nucl%4==0 ? seq_nucl/4 : seq_nucl/4+1;
 				// Generate all possible shifts
-				for (uint shift=1 ; shift<4 ; shift++) {
+				for (unsigned shift=1 ; shift<4 ; shift++) {
 					memcpy(nucleotide_shifts[shift], nucleotide_shifts[shift-1], useful_bytes);
 					rightshift8(nucleotide_shifts[shift], useful_bytes, 2);
 				}
 				// Write kmer per kmer (the data size is read once per block, at the first kmer as
 				// before: the map of the variables changes the same way)
-				uint first_nucl = (4 - (seq_nucl % 4)) % 4;
+				unsigned first_nucl = (4 - (seq_nucl % 4)) % 4;
 				const uint64_t data_size = nb_kmers > 0 ? outfile.global_vars["data_size"] : 0;
-				for (uint kmer_idx=0 ; kmer_idx<nb_kmers ; kmer_idx++) {
-					uint shift_idx = (nb_kmers - kmer_idx - 1) % 4;
-					uint first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
+				for (unsigned kmer_idx=0 ; kmer_idx<nb_kmers ; kmer_idx++) {
+					unsigned shift_idx = (nb_kmers - kmer_idx - 1) % 4;
+					unsigned first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
 
 					out_section.write_compacted_sequence(
 							nucleotide_shifts[shift_idx] + first_byte,
@@ -143,20 +143,20 @@ void Disjoin::exec() {
 			vector<uint8_t *> saved_data;
 
 			// Rewrite the minimizer
-			uint k = outfile.global_vars["k"];
-			uint m = outfile.global_vars["m"];
-			uint data_size = outfile.global_vars["data_size"];
+			unsigned k = outfile.global_vars["k"];
+			unsigned m = outfile.global_vars["m"];
+			unsigned data_size = outfile.global_vars["data_size"];
 			out_section.write_minimizer(in_section.minimizer);
 
 			// Rewrite block per block
-			for (uint i=0 ; i<in_section.nb_blocks ; i++) {
+			for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
 				// Read
 				uint64_t mini_pos;
 				uint64_t nb_kmers = in_section.read_compacted_sequence_without_mini(nucleotide_shifts[0], data, mini_pos);
 				uint64_t seq_nucl = k - m + nb_kmers - 1;
-				uint useful_bytes = seq_nucl%4==0 ? seq_nucl/4 : seq_nucl/4+1;
+				unsigned useful_bytes = seq_nucl%4==0 ? seq_nucl/4 : seq_nucl/4+1;
 				// Generate all possible shifts
-				for (uint shift=1 ; shift<4 ; shift++) {
+				for (unsigned shift=1 ; shift<4 ; shift++) {
 					memcpy(nucleotide_shifts[shift], nucleotide_shifts[shift-1], useful_bytes);
 					rightshift8(nucleotide_shifts[shift], useful_bytes, 2);
 				}
@@ -164,10 +164,10 @@ void Disjoin::exec() {
 				// Compute limits of the superkmer (sequence induced by the minimizer)
 				int skmer_start = mini_pos - k + m;
 				// Write on block per kmer inside of the superkmer
-				uint first_nucl = (4 - (seq_nucl % 4)) % 4;
+				unsigned first_nucl = (4 - (seq_nucl % 4)) % 4;
 				for (int kmer_idx=max(0, skmer_start) ; kmer_idx<min((int)nb_kmers, (int)mini_pos+1) ; kmer_idx++) {
-					uint shift_idx = (nb_kmers - kmer_idx - 1) % 4;
-					uint first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
+					unsigned shift_idx = (nb_kmers - kmer_idx - 1) % 4;
+					unsigned first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
 
 					out_section.write_compacted_sequence_without_mini(
 						nucleotide_shifts[shift_idx] + first_byte,
@@ -183,7 +183,7 @@ void Disjoin::exec() {
 					useful_bytes = seq_nucl%4==0 ? seq_nucl/4 : seq_nucl/4+1;
 					in_section.add_minimizer(nb_kmers, nucleotide_shifts[0], mini_pos);
 					// Compute all the shifts
-					for (uint shift=1 ; shift<4 ; shift++) {
+					for (unsigned shift=1 ; shift<4 ; shift++) {
 						memcpy(nucleotide_shifts[shift], nucleotide_shifts[shift-1], useful_bytes);
 						rightshift8(nucleotide_shifts[shift], useful_bytes, 2);
 					}
@@ -192,8 +192,8 @@ void Disjoin::exec() {
 					// Save the kmers before superkmer
 					for (int kmer_idx=0 ; kmer_idx<skmer_start ; kmer_idx++) {
 						// Compute kmer coordinates
-						uint shift_idx = (nb_kmers - kmer_idx - 1) % 4;
-						uint first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
+						unsigned shift_idx = (nb_kmers - kmer_idx - 1) % 4;
+						unsigned first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
 
 						// copy the kmer and the data
 						uint8_t * kmer = new uint8_t[useful_bytes];
@@ -207,10 +207,10 @@ void Disjoin::exec() {
 					}
 
 					// Save the kmers after superkmer
-					for (uint kmer_idx=mini_pos+1 ; kmer_idx<nb_kmers ; kmer_idx++) {
+					for (unsigned kmer_idx=mini_pos+1 ; kmer_idx<nb_kmers ; kmer_idx++) {
 						// Compute kmer coordinates
-						uint shift_idx = (nb_kmers - kmer_idx - 1) % 4;
-						uint first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
+						unsigned shift_idx = (nb_kmers - kmer_idx - 1) % 4;
+						unsigned first_byte = (first_nucl + kmer_idx + shift_idx) / 4;
 
 						// copy the kmer and the data
 						uint8_t * kmer = new uint8_t[useful_bytes];
@@ -236,7 +236,7 @@ void Disjoin::exec() {
 
 				// Rewrite block per block
 				uint64_t k = outfile.global_vars["k"];
-				for (uint kmer_idx=0 ; kmer_idx<saved_kmers.size() ; kmer_idx++) {
+				for (unsigned kmer_idx=0 ; kmer_idx<saved_kmers.size() ; kmer_idx++) {
 					raw_section.write_compacted_sequence(
 							saved_kmers[kmer_idx],
 							k,
@@ -252,7 +252,7 @@ void Disjoin::exec() {
 		}
 	}
 
-	for (uint i=0 ; i<4 ; i++)
+	for (unsigned i=0 ; i<4 ; i++)
 		delete[] nucleotide_shifts[i];
 	delete[] data;
 	infile.close();

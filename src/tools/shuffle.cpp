@@ -30,7 +30,7 @@ void Shuffle::shuffle(string input, string output) {
 
 	// Read the encoding of the input file and push it as output encoding 
 	Kff_file infile_enc(input, "r");
-	for (uint i=0 ; i<4 ; i++)
+	for (unsigned i=0 ; i<4 ; i++)
 		global_encoding[i] = infile_enc.encoding[i];
     infile_enc.close();
 
@@ -105,10 +105,10 @@ void Shuffle::shuffle(string input, string output) {
                 {
                     // get some params, allocate seq/data buffers
                     // can't do that earlier, as we need to read global variable section first
-                    uint k = infile.global_vars["k"];
-                    uint max = infile.global_vars["max"];
-                    uint data_size = infile.global_vars["data_size"];
-                    uint max_nucl = k + max - 1;
+                    unsigned k = infile.global_vars["k"];
+                    unsigned max = infile.global_vars["max"];
+                    unsigned data_size = infile.global_vars["data_size"];
+                    unsigned max_nucl = k + max - 1;
                     uint8_t * seq_bytes = new uint8_t[max_nucl / 4 + 1];
                     uint8_t * data_bytes = new uint8_t[data_size * max];
                     cerr << "new 'r' section found" << endl;
@@ -130,7 +130,7 @@ void Shuffle::shuffle(string input, string output) {
                     blocks.reserve(in_section.nb_blocks);
 
                     // Read whole block and store everything inside a vector
-                    for (uint i=0 ; i<in_section.nb_blocks ; i++) {
+                    for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
                         // Read the block.
                         int nb_kmers = in_section.read_compacted_sequence(seq_bytes, data_bytes);
                         int seq_len = k + nb_kmers - 1;
@@ -171,13 +171,13 @@ void Shuffle::shuffle(string input, string output) {
                     vector<uint8_t *> saved_data;
 
                     // Rewrite the minimizer
-                    uint k = outfile.global_vars["k"];
-                    uint m = outfile.global_vars["m"];
-                    uint data_size = outfile.global_vars["data_size"];
+                    unsigned k = outfile.global_vars["k"];
+                    unsigned m = outfile.global_vars["m"];
+                    unsigned data_size = outfile.global_vars["data_size"];
                     out_section.write_minimizer(in_section.minimizer);
 
                     // Rewrite block per block
-                    for (uint i=0 ; i<in_section.nb_blocks ; i++) {
+                    for (unsigned i=0 ; i<in_section.nb_blocks ; i++) {
                         // Read
                         uint64_t mini_pos;
                         uint64_t nb_kmers = in_section.read_compacted_sequence_without_mini(seq, data, mini_pos);
@@ -219,7 +219,7 @@ void Shuffle::shuffle(string input, string output) {
 				infile.jump(8);
 				// Chain the section and save its position
 				long i_relative = last_index - (i_position + file_size + 8l);
-				for (uint i=0 ; i<8 ; i++) {
+				for (unsigned i=0 ; i<8 ; i++) {
 					uint8_t val = (uint8_t)(i_relative >> (56 - 8 * i));
 					outfile.write(&val, 1);
 				}

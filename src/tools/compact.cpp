@@ -101,7 +101,7 @@ void Compact::exec() {
 	const size_t max_batch_sections = this->nb_threads == 1 ? 1 : 32 * this->nb_threads;
 	const size_t max_batch_bytes = 256 << 20;
 	vector<unique_ptr<Compact> > workers;
-	for (uint t=0 ; t<this->nb_threads and this->nb_threads > 1 ; t++) {
+	for (unsigned t=0 ; t<this->nb_threads and this->nb_threads > 1 ; t++) {
 		workers.emplace_back(new Compact());
 		workers.back()->sorted = this->sorted;
 	}
@@ -187,8 +187,8 @@ void Compact::exec() {
 			sr.close();
 		}
 		else if (section_type == 'm') {
-			uint k = outfile.global_vars["k"];
-			uint m = outfile.global_vars["m"];
+			unsigned k = outfile.global_vars["k"];
+			unsigned m = outfile.global_vars["m"];
 
 			// Rewrite a value section if max is not sufficently large
 			if (outfile.global_vars["max"] < k - m + 1) {
@@ -268,7 +268,7 @@ void Compact::load_section(Section_Minimizer & ism, Kff_file & outfile, CompactS
 	section.blocks.reserve(ism.nb_blocks);
 	for (uint64_t n=0 ; n<ism.nb_blocks ; n++) {
 		uint64_t mini_pos = 0xFFFFFFFFFFFFFFFF;
-		uint nb_kmers = ism.read_compacted_sequence_without_mini(seq_buffer.data(), data_buffer.data(), mini_pos);
+		unsigned nb_kmers = ism.read_compacted_sequence_without_mini(seq_buffer.data(), data_buffer.data(), mini_pos);
 		uint64_t seq_bytes = (ism.k - ism.m + nb_kmers - 1 + 3) / 4;
 		section.blocks.push_back({nb_kmers, mini_pos, section.bytes.size()});
 		section.bytes.insert(section.bytes.end(), seq_buffer.data(), seq_buffer.data() + seq_bytes);
@@ -279,15 +279,15 @@ void Compact::load_section(Section_Minimizer & ism, Kff_file & outfile, CompactS
 
 void Compact::compact_section(CompactSection & section) {
 	// General variables
-	uint k = section.out_k;
-	uint m = section.out_m;
-	uint data_size = section.out_data_size;
+	unsigned k = section.out_k;
+	unsigned m = section.out_m;
+	unsigned data_size = section.out_data_size;
 
 	this->k = k;
 	this->m = m;
 	this->data_size = data_size;
 	this->bytes_compacted = (k - m + 3) / 4;
-    this->mini_pos_size = (static_cast<uint>(ceil(log2(section.k + section.max - section.m))) + 7) / 8;
+    this->mini_pos_size = (static_cast<unsigned>(ceil(log2(section.k + section.max - section.m))) + 7) / 8;
 	this->offset_idx = (4 - ((k - m) % 4)) % 4;
 
 
@@ -354,7 +354,7 @@ vector<vector<uint8_t *> > Compact::prepare_kmer_matrix(Section_Minimizer & sm) 
 	vector<uint8_t> data_buffer(sm.data_size * sm.max + 1);
 	for (uint64_t n=0 ; n<sm.nb_blocks ; n++) {
 		uint64_t mini_pos = 0xFFFFFFFFFFFFFFFF;
-		uint nb_kmers = sm.read_compacted_sequence_without_mini(seq_buffer.data(), data_buffer.data(), mini_pos);
+		unsigned nb_kmers = sm.read_compacted_sequence_without_mini(seq_buffer.data(), data_buffer.data(), mini_pos);
 		uint64_t seq_bytes = (sm.k - sm.m + nb_kmers - 1 + 3) / 4;
 		section.blocks.push_back({nb_kmers, mini_pos, section.bytes.size()});
 		section.bytes.insert(section.bytes.end(), seq_buffer.data(), seq_buffer.data() + seq_bytes);
@@ -393,7 +393,7 @@ vector<vector<uint8_t *> > Compact::prepare_kmer_matrix(const CompactSection & s
 void Compact::prepare_kmer_matrix(const CompactSection & sm, vector<vector<uint8_t *> > & kmer_matrix) {
 	const uint64_t nb_nucl = sm.k - sm.m;
 	const uint64_t kmer_bytes = (nb_nucl + 3) / 4;
-	const uint64_t mini_pos_size = (static_cast<uint>(ceil(log2(sm.k + sm.max - sm.m))) + 7) / 8;
+	const uint64_t mini_pos_size = (static_cast<unsigned>(ceil(log2(sm.k + sm.max - sm.m))) + 7) / 8;
 	const uint64_t record_size = kmer_bytes + sm.data_size + mini_pos_size;
 
 	// Number of kmers of each column: the kmers of a block are in consecutive columns
@@ -431,12 +431,12 @@ void Compact::prepare_kmer_matrix(const CompactSection & sm, vector<vector<uint8
 	// Load the input section
 	for (const CompactSection::Block & block : sm.blocks) {
 		uint64_t mini_pos = block.mini_pos;
-		uint nb_kmers = block.nb_kmers;
+		unsigned nb_kmers = block.nb_kmers;
 		const uint8_t * seq_buffer = sm.bytes.data() + block.offset;
 		const uint8_t * data_buffer = seq_buffer + (nb_nucl + nb_kmers - 1 + 3) / 4;
 
 		// Add kmer by index
-		for (uint kmer_idx=0 ; kmer_idx<nb_kmers ; kmer_idx++) {
+		for (unsigned kmer_idx=0 ; kmer_idx<nb_kmers ; kmer_idx++) {
 			uint8_t * record = this->kmer_buffer + this->next_free;
 			// Copy kmer sequence
 			if (nb_nucl <= 28)
@@ -446,7 +446,7 @@ void Compact::prepare_kmer_matrix(const CompactSection & sm, vector<vector<uint8
 			// Copy data array
 			memcpy(record + kmer_bytes, data_buffer + kmer_idx * sm.data_size, sm.data_size);
 			// Write mini position
-			uint kmer_mini_pos = mini_pos - kmer_idx;
+			unsigned kmer_mini_pos = mini_pos - kmer_idx;
 			for (int b=mini_pos_size-1 ; b>=0 ; b--) {
 				record[kmer_bytes + sm.data_size + b] = kmer_mini_pos & 0xFF;
 				kmer_mini_pos >>= 8;
@@ -458,10 +458,10 @@ void Compact::prepare_kmer_matrix(const CompactSection & sm, vector<vector<uint8
 }
 
 
-uint Compact::mini_pos_from_buffer(const uint8_t * kmer) const {
-	uint mini_pos = 0;
+unsigned Compact::mini_pos_from_buffer(const uint8_t * kmer) const {
+	unsigned mini_pos = 0;
 
-	for (uint i=0 ; i<this->mini_pos_size ; i++) {
+	for (unsigned i=0 ; i<this->mini_pos_size ; i++) {
 		mini_pos <<= 8;
 		mini_pos += kmer[this->bytes_compacted + this->data_size + i];
 	}
@@ -470,26 +470,26 @@ uint Compact::mini_pos_from_buffer(const uint8_t * kmer) const {
 }
 
 int Compact::interleaved_compare_kmers(const uint8_t * kmer1, const uint8_t * kmer2) const {
-	const uint mini_pos1 = this->mini_pos_from_buffer(kmer1);
-	[[maybe_unused]] const uint mini_pos2 = this->mini_pos_from_buffer(kmer2);
+	const unsigned mini_pos1 = this->mini_pos_from_buffer(kmer1);
+	[[maybe_unused]] const unsigned mini_pos2 = this->mini_pos_from_buffer(kmer2);
 
 	assert(mini_pos1 == mini_pos2);
 
-	const uint used_nucl = this->k - this->m;
-	const uint offset_nucl = (4 - (used_nucl % 4)) % 4;
-	const uint pref_nucl = mini_pos1;
-	const uint pref_bytes = (offset_nucl + pref_nucl + 3) / 4;
-	const uint suff_nucl = used_nucl - pref_nucl;
-	const uint suff_bytes = (suff_nucl + 3) / 4;
-	const uint total_bytes = (used_nucl + 3) / 4;
+	const unsigned used_nucl = this->k - this->m;
+	const unsigned offset_nucl = (4 - (used_nucl % 4)) % 4;
+	const unsigned pref_nucl = mini_pos1;
+	const unsigned pref_bytes = (offset_nucl + pref_nucl + 3) / 4;
+	const unsigned suff_nucl = used_nucl - pref_nucl;
+	const unsigned suff_bytes = (suff_nucl + 3) / 4;
+	const unsigned total_bytes = (used_nucl + 3) / 4;
 
 	// --- Prefix ---
 	int last_prefix_divergence = -1;
 	// Prepare masks
-	const uint pref_start_mask = (1u << (8 - 2 * offset_nucl)) - 1;
-	const uint pref_stop_mask = ~((1u << (2 * (suff_nucl % 4))) - 1);
+	const unsigned pref_start_mask = (1u << (8 - 2 * offset_nucl)) - 1;
+	const unsigned pref_stop_mask = ~((1u << (2 * (suff_nucl % 4))) - 1);
 	// Iterate over all bytes
-	for (uint pref_byte=0 ; pref_byte<pref_bytes ; pref_byte++) {
+	for (unsigned pref_byte=0 ; pref_byte<pref_bytes ; pref_byte++) {
 		uint8_t byte1 = kmer1[pref_byte];
 		uint8_t byte2 = kmer2[pref_byte];
 
@@ -521,10 +521,10 @@ int Compact::interleaved_compare_kmers(const uint8_t * kmer1, const uint8_t * km
 	// --- Suffix ---
 	int first_suffix_divergence = suff_nucl;
 	int current_divergence_idx = 0;
-	const uint suff_first_byte = total_bytes - suff_bytes;
+	const unsigned suff_first_byte = total_bytes - suff_bytes;
 	
 	// Iterate over all the bytes from the suffix
-	for (uint suff_byte=suff_first_byte ; suff_byte<total_bytes and first_suffix_divergence==(int)suff_nucl ; suff_byte++) {
+	for (unsigned suff_byte=suff_first_byte ; suff_byte<total_bytes and first_suffix_divergence==(int)suff_nucl ; suff_byte++) {
 		// Extract and compare bytes
 
 		uint8_t byte1 = kmer1[suff_byte];
@@ -555,8 +555,8 @@ int Compact::interleaved_compare_kmers(const uint8_t * kmer1, const uint8_t * km
 	// Check the first suffix divergence
 	else {
 		// Compute the divergence posi
-		uint pref_div_distance = pref_nucl - last_prefix_divergence - 1;
-		uint nucl_pos = offset_nucl;
+		unsigned pref_div_distance = pref_nucl - last_prefix_divergence - 1;
+		unsigned nucl_pos = offset_nucl;
 
 		if (pref_div_distance == pref_nucl) {
 			nucl_pos += pref_nucl + first_suffix_divergence;
@@ -574,10 +574,10 @@ int Compact::interleaved_compare_kmers(const uint8_t * kmer1, const uint8_t * km
 
 
 		// Extract the divergent nucleotides
-		uint byte_pos = nucl_pos / 4;
-		uint nucl_shift = 2 * (3 - (nucl_pos % 4));
-		uint nucl1 = (kmer1[byte_pos] >> nucl_shift) & 0b11;
-		uint nucl2 = (kmer2[byte_pos] >> nucl_shift) & 0b11;
+		unsigned byte_pos = nucl_pos / 4;
+		unsigned nucl_shift = 2 * (3 - (nucl_pos % 4));
+		unsigned nucl1 = (kmer1[byte_pos] >> nucl_shift) & 0b11;
+		unsigned nucl2 = (kmer2[byte_pos] >> nucl_shift) & 0b11;
 
 		// Compare
 		if (nucl1 < nucl2)
@@ -589,8 +589,8 @@ int Compact::interleaved_compare_kmers(const uint8_t * kmer1, const uint8_t * km
 
 
 void Compact::interleaved_key(const uint8_t * kmer, uint64_t & high, uint64_t & low) const {
-	const uint nb_nucl = this->k - this->m;
-	const uint offset = (4 - (nb_nucl % 4)) % 4;
+	const unsigned nb_nucl = this->k - this->m;
+	const unsigned offset = (4 - (nb_nucl % 4)) % 4;
 	interleaved_value(kmer, offset, nb_nucl, this->mini_pos_from_buffer(kmer), high, low);
 }
 
@@ -598,20 +598,20 @@ void Compact::interleaved_key(const uint8_t * kmer, uint64_t & high, uint64_t & 
 /* Stable LSD radix sort of the elements by their key of key_bits <= 64 bits: 8 bits per pass, the
  * counts of all the passes in one read of the elements, the passes where all the elements have
  * the same digit are skipped (the elements fit in 32-bit counts) */
-static void radix_sort_keys(vector<Compact::Keyed64> & items, vector<Compact::Keyed64> & tmp, uint key_bits) {
-	const uint nb_passes = (key_bits + 7) / 8;
+static void radix_sort_keys(vector<Compact::Keyed64> & items, vector<Compact::Keyed64> & tmp, unsigned key_bits) {
+	const unsigned nb_passes = (key_bits + 7) / 8;
 	uint32_t counts[8][256] = {{0}};
 	for (const Compact::Keyed64 & item : items)
-		for (uint pass=0 ; pass<nb_passes ; pass++)
+		for (unsigned pass=0 ; pass<nb_passes ; pass++)
 			counts[pass][(item.key >> (8 * pass)) & 0xFF] += 1;
 	tmp.resize(items.size());
-	for (uint pass=0 ; pass<nb_passes ; pass++) {
+	for (unsigned pass=0 ; pass<nb_passes ; pass++) {
 		uint32_t * count = counts[pass];
-		const uint shift = 8 * pass;
+		const unsigned shift = 8 * pass;
 		if (count[(items[0].key >> shift) & 0xFF] == items.size())
 			continue;
 		uint32_t sum = 0;
-		for (uint d=0 ; d<256 ; d++) {
+		for (unsigned d=0 ; d<256 ; d++) {
 			const uint32_t n = count[d];
 			count[d] = sum;
 			sum += n;
@@ -639,7 +639,7 @@ void Compact::sort_matrix(vector<vector<uint8_t *> > & kmer_matrix) {
 	this->column_keys_valid = this->k - this->m <= 32;
 	this->column_keys.resize(kmer_matrix.size());
 
-	for (uint i=0 ; i<kmer_matrix.size() ; i++) {
+	for (unsigned i=0 ; i<kmer_matrix.size() ; i++) {
 		if (this->k - this->m > 64) {
 			// Comparison function (depends on minimizer position)
 			auto comp_function = [this](const uint8_t * kmer1, const uint8_t * kmer2) {
@@ -708,9 +708,9 @@ void Compact::sort_matrix(vector<vector<uint8_t *> > & kmer_matrix) {
 /* The nb_nucl <= 64 nucleotides of a kmer of the buffer (aligned on the right of its bytes) as a
  * 128-bit integer (high, low), the last nucleotide in the 2 lowest bits, without the padding bits.
  */
-static inline void kmer_value(const uint8_t * kmer, uint nb_nucl, uint64_t & high, uint64_t & low) {
+static inline void kmer_value(const uint8_t * kmer, unsigned nb_nucl, uint64_t & high, uint64_t & low) {
 	high = low = 0;
-	for (uint b=0 ; b<(nb_nucl + 3) / 4 ; b++) {
+	for (unsigned b=0 ; b<(nb_nucl + 3) / 4 ; b++) {
 		high = (high << 8) | (low >> 56);
 		low = (low << 8) | kmer[b];
 	}
@@ -730,7 +730,7 @@ vector<pair<uint64_t, uint64_t> > Compact::pair_kmers(const vector<uint8_t *> & 
 
 void Compact::pair_kmers(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2,
                          vector<pair<uint64_t, uint64_t> > & pairs, vector<pair<uint64_t, uint64_t> > & index) const {
-	const uint nb_nucl = k - m;
+	const unsigned nb_nucl = k - m;
 	pairs.clear();
 	pairs.reserve(max(column1.size(), column2.size()));
 
@@ -817,7 +817,7 @@ struct SymbolGroups {
 	vector<uint64_t> & group_of;
 	vector<uint64_t> & group_start;
 	vector<uint64_t> & members;
-	uint table_bits = 4;
+	unsigned table_bits = 4;
 	uint64_t table_mask = 15;
 	static constexpr uint64_t none = numeric_limits<uint64_t>::max();
 
@@ -876,11 +876,11 @@ struct SymbolGroups {
 
 
 template <typename Symbol>
-static void chain_columns_with(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2, uint nb_nucl,
+static void chain_columns_with(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2, unsigned nb_nucl,
                                vector<pair<uint64_t, uint64_t> > & chain, vector<Symbol> & xs, vector<Symbol> & index,
                                Compact::ChainBuffers & buffers) {
 	// Symbols (k-m-1 <= 63 nucleotides)
-	const uint sym_bits = 2 * (nb_nucl - 1);
+	const unsigned sym_bits = 2 * (nb_nucl - 1);
 	const uint64_t mask_lo = sym_bits >= 64 ? ~uint64_t(0) : (uint64_t(1) << sym_bits) - 1;
 	const uint64_t mask_hi = sym_bits <= 64 ? 0 : (uint64_t(1) << (sym_bits - 64)) - 1;
 	auto prefix_symbol = [nb_nucl](const uint8_t * kmer, uint64_t pos) {
@@ -1018,7 +1018,7 @@ void Compact::chain_columns(const vector<uint8_t *> & column1, const vector<uint
 	// and give the same matches: after a row, the next row with the same symbol can only change
 	// the level s + 1 of the levels s changed by the row, with the first match after T[s]. The
 	// work is then about the size of the chains instead of the number of candidate pairs.
-	const uint nb_nucl = this->k - this->m;
+	const unsigned nb_nucl = this->k - this->m;
 	chain.clear();
 	if (column1.empty() or column2.empty())
 		return;
@@ -1213,7 +1213,7 @@ void Compact::polish_sort(const vector<vector<uint8_t *> > & matrix , const vect
 			low = (*keys)[col][current_kmers[col]];
 		} else
 			interleaved_value(kmer, 0, num_kmer_nucl, num_kmer_nucl - col, high, low);
-		const uint shift = 128 - 2 * num_kmer_nucl;
+		const unsigned shift = 128 - 2 * num_kmer_nucl;
 		if (shift >= 64) {
 			high = low << (shift - 64);
 			low = 0;
@@ -1300,9 +1300,9 @@ void Compact::sorted_assembly(vector<vector<uint8_t *> > & kmers, Paths & paths)
 	this->sort_matrix(kmers);
 
 	// Pair columns (the buffers are kept from section to section)
-	const uint nb_links = this->k - this->m;
+	const unsigned nb_links = this->k - this->m;
 	this->links.resize(nb_links);
-	for (uint i=0 ; i<nb_links ; i++) {
+	for (unsigned i=0 ; i<nb_links ; i++) {
 		// 2 and 3 - Links of the 2 columns: chain of the overlapping kmers
 		if (nb_links >= 2 and nb_links <= 64) {
 			this->chain_columns(kmers[i], kmers[i+1], this->links[i]);
@@ -1329,10 +1329,10 @@ void Compact::sorted_assembly(vector<vector<uint8_t *> > & kmers, Paths & paths)
  * k-m-1 prefix, in the order of the first column. With the kmers of the first column grouped by
  * suffix (in column order), it is the next one of its group. */
 template <typename Symbol>
-static void greedy_links(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2, uint nb_nucl,
+static void greedy_links(const vector<uint8_t *> & column1, const vector<uint8_t *> & column2, unsigned nb_nucl,
                          vector<pair<uint8_t *, uint8_t *> > & assembly, vector<Symbol> & table,
                          Compact::ChainBuffers & buffers) {
-	const uint sym_bits = 2 * (nb_nucl - 1);
+	const unsigned sym_bits = 2 * (nb_nucl - 1);
 	const uint64_t mask_lo = sym_bits >= 64 ? ~uint64_t(0) : (uint64_t(1) << sym_bits) - 1;
 	const uint64_t mask_hi = sym_bits <= 64 ? 0 : (uint64_t(1) << (sym_bits - 64)) - 1;
 	SymbolGroups<Symbol> groups{table, buffers.table_groups, buffers.group_of_column, buffers.group_start, buffers.group_columns};
@@ -1357,7 +1357,7 @@ static void greedy_links(const vector<uint8_t *> & column1, const vector<uint8_t
 
 
 vector<pair<uint8_t *, uint8_t *> > Compact::greedy_assembly(vector<vector<uint8_t *> > & kmers) {
-	uint nb_nucl = k - m;
+	unsigned nb_nucl = k - m;
 	vector<pair<uint8_t *, uint8_t *> > assembly;
 
 	// Index kmers from the 0th set
@@ -1374,7 +1374,7 @@ vector<pair<uint8_t *, uint8_t *> > Compact::greedy_assembly(vector<vector<uint8
 	};
 	vector<Candidate> index;
 
-	for (uint i=0 ; i<nb_nucl ; i++) {
+	for (unsigned i=0 ; i<nb_nucl ; i++) {
 		if (nb_nucl >= 2 and nb_nucl <= 64) {
 			if (nb_nucl - 1 <= 32)
 				greedy_links(kmers[i], kmers[i+1], nb_nucl, assembly, this->chain_index64, this->chain_buffers);
@@ -1486,16 +1486,16 @@ uint64_t Compact::write_paths(const Paths & paths, CompactSection & section) {
 
 
 void Compact::write_path(uint8_t * const * path, size_t path_size, CompactSection & section) {
-	const uint data_size = this->data_size;
-	uint kmer_bytes = (k - m + 3) / 4;
-	uint kmer_offset = (4 - ((k - m) % 4)) % 4;
+	const unsigned data_size = this->data_size;
+	unsigned kmer_bytes = (k - m + 3) / 4;
+	unsigned kmer_offset = (4 - ((k - m) % 4)) % 4;
 	// Width of the minimizer positions in the kmer buffer (computed from the input section)
-	uint mini_pos_size = this->mini_pos_size;
+	unsigned mini_pos_size = this->mini_pos_size;
 
 	// Buffers of the superkmer and of its data, kept from path to path (a path has at most
 	// k - m + 1 kmers)
-	uint max_skmer_bytes = (2 * (k - m) + 3) / 4;
-	uint data_bytes = (k - m + 1) * data_size;
+	unsigned max_skmer_bytes = (2 * (k - m) + 3) / 4;
+	unsigned data_bytes = (k - m + 1) * data_size;
 	if (this->skmer_bytes.size() < max_skmer_bytes + 1)
 		this->skmer_bytes.resize(max_skmer_bytes + 1);
 	if (this->skmer_data.size() < data_bytes + 1)
@@ -1508,17 +1508,17 @@ void Compact::write_path(uint8_t * const * path, size_t path_size, CompactSectio
 	memset(data_buffer, 0, data_bytes);
 
 	// Get the skmer minimizer position
-	uint mini_pos = 0;
+	unsigned mini_pos = 0;
 	uint8_t * mini_pos_pointer = path[0] + kmer_bytes + data_size;
-	for (uint b=0 ; b<mini_pos_size ; b++) {
+	for (unsigned b=0 ; b<mini_pos_size ; b++) {
 		mini_pos <<= 8;
 		mini_pos += *mini_pos_pointer;
 		mini_pos_pointer += 1;
 	}
 
 	// Usefull variables
-	uint skmer_size = k - m - 1 + path_size;
-	uint skmer_offset = (4 - (skmer_size % 4)) % 4;
+	unsigned skmer_size = k - m - 1 + path_size;
+	unsigned skmer_offset = (4 - (skmer_size % 4)) % 4;
 
 	// Save the first kmer
 	memcpy(skmer_buffer, path[0], kmer_bytes);
@@ -1528,13 +1528,13 @@ void Compact::write_path(uint8_t * const * path, size_t path_size, CompactSectio
 	memcpy(data_buffer, path[0] + kmer_bytes, data_size);
 
 	// Compact kmer+data one by one
-	for (uint kmer_idx = 1 ; kmer_idx<path_size ; kmer_idx++) {
+	for (unsigned kmer_idx = 1 ; kmer_idx<path_size ; kmer_idx++) {
 		uint8_t * kmer = path[kmer_idx];
 
 		// Compute compaction position
-		uint compact_nucl_pos = skmer_offset + k - m - 1 + kmer_idx;
-		uint compact_byte = compact_nucl_pos / 4;
-		uint compact_shift = 3 - (compact_nucl_pos % 4);
+		unsigned compact_nucl_pos = skmer_offset + k - m - 1 + kmer_idx;
+		unsigned compact_byte = compact_nucl_pos / 4;
+		unsigned compact_shift = 3 - (compact_nucl_pos % 4);
 		// Compact the nucleotide
 		uint8_t last_nucl = kmer[kmer_bytes - 1] & 0b11;
 		skmer_buffer[compact_byte] |= last_nucl << (2 * compact_shift);

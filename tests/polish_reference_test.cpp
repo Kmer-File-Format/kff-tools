@@ -207,7 +207,7 @@ const lest::test module[] = {
 		// Object whose buffers are reused from call to call
 		Compact shared;
 		for (int test = 0; test < 3000; test++) {
-			const uint nb_nucl = 1 + rnd() % (test % 7 == 0 ? 70 : 20);
+			const unsigned nb_nucl = 1 + rnd() % (test % 7 == 0 ? 70 : 20);
 			Compact comp;
 			comp.m = 1 + rnd() % 10;
 			comp.k = comp.m + nb_nucl;
@@ -272,7 +272,7 @@ const lest::test module[] = {
 		mt19937_64 rnd(57);
 		for (int test = 0; test < 600; test++) {
 			// k - m multiple of 4 (no padding bit), up to 32
-			const uint nb_nucl = 4 * (1 + rnd() % 8);
+			const unsigned nb_nucl = 4 * (1 + rnd() % 8);
 			Compact comp;
 			comp.m = 1 + rnd() % 10;
 			comp.k = comp.m + nb_nucl;
@@ -282,7 +282,7 @@ const lest::test module[] = {
 			// Kmers of each column with the minimizer position of the column, some of them equal
 			vector<vector<long> > positions(nb_nucl + 1);
 			vector<uint8_t> seq(nb_nucl / 4), data(1);
-			for (uint col = 0; col <= nb_nucl; col++)
+			for (unsigned col = 0; col <= nb_nucl; col++)
 				for (size_t x = rnd() % (test % 10 == 0 ? 300 : 20); x > 0; x--) {
 					if (rnd() % 4 != 0)
 						for (uint8_t & b : seq) b = rnd() % (test % 3 == 0 ? 2 : 256);
@@ -290,7 +290,7 @@ const lest::test module[] = {
 					positions[col].push_back(comp.add_kmer_to_buffer(seq.data(), data.data(), nb_nucl - col));
 				}
 			vector<vector<uint8_t *> > matrix(nb_nucl + 1);
-			for (uint col = 0; col <= nb_nucl; col++)
+			for (unsigned col = 0; col <= nb_nucl; col++)
 				for (long pos : positions[col])
 					matrix[col].push_back(comp.kmer_buffer + pos);
 			if (matrix[0].empty() and matrix[nb_nucl].empty())
@@ -298,7 +298,7 @@ const lest::test module[] = {
 			comp.sort_matrix(matrix);
 			EXPECT( comp.column_keys_valid );
 			vector<vector<pair<uint64_t, uint64_t> > > links(nb_nucl);
-			for (uint col = 0; col < nb_nucl; col++)
+			for (unsigned col = 0; col < nb_nucl; col++)
 				comp.chain_columns(matrix[col], matrix[col + 1], links[col]);
 
 			size_t total = 0;

@@ -39,11 +39,11 @@ uint8_t fusion8(uint8_t left_bits, uint8_t right_bits, size_t merge_index) {
 	return (left_bits & mask) | (right_bits & ~mask);
 }
 
-int KffSeqStream::next_sequence(uint8_t * & seq, uint max_seq_size, uint8_t * & data, uint max_data_size) {
-// int KffSeqStream::next_sequence(uint8_t * & seq, uint max_seq_size, uint8_t * & data, uint max_data_size) {
+int KffSeqStream::next_sequence(uint8_t * & seq, unsigned max_seq_size, uint8_t * & data, unsigned max_data_size) {
+// int KffSeqStream::next_sequence(uint8_t * & seq, unsigned max_seq_size, uint8_t * & data, unsigned max_data_size) {
 	if (this->reader.has_next()) {
-		uint max_seq = this->reader.k + this->reader.max - 1;
-		uint max_data = this->reader.max * this->reader.data_size;
+		unsigned max_seq = this->reader.k + this->reader.max - 1;
+		unsigned max_data = this->reader.max * this->reader.data_size;
 		if (max_seq_size < max_seq or max_data_size < max_data)
 			return -1;
 		else
@@ -57,17 +57,17 @@ int KffSeqStream::next_sequence(uint8_t * & seq, uint max_seq_size, uint8_t * & 
 
 
 // #include <iostream>
-void subsequence(const uint8_t * sequence, const uint seq_size, uint8_t * extracted, const uint begin_nucl, const uint end_nucl) {
+void subsequence(const uint8_t * sequence, const unsigned seq_size, uint8_t * extracted, const unsigned begin_nucl, const unsigned end_nucl) {
 	// Extract the correct slice
-	uint seq_left_offset = (4 - seq_size % 4) % 4;
-	uint extract_start_byte = (seq_left_offset + begin_nucl) / 4;
-	uint extract_stop_byte = (seq_left_offset + end_nucl) / 4;
+	unsigned seq_left_offset = (4 - seq_size % 4) % 4;
+	unsigned extract_start_byte = (seq_left_offset + begin_nucl) / 4;
+	unsigned extract_stop_byte = (seq_left_offset + end_nucl) / 4;
 
 	memcpy(extracted, sequence + extract_start_byte, extract_stop_byte - extract_start_byte + 1);
 
 	// Align the bits
-	uint extract_left_offset = (seq_left_offset + begin_nucl) % 4;
-	uint extract_right_offset = (seq_size - end_nucl - 1) % 4;
+	unsigned extract_left_offset = (seq_left_offset + begin_nucl) % 4;
+	unsigned extract_right_offset = (seq_size - end_nucl - 1) % 4;
 
 	if (extract_right_offset < 4 - extract_left_offset) {
 		rightshift8(extracted, extract_stop_byte - extract_start_byte + 1, extract_right_offset * 2);
@@ -77,18 +77,18 @@ void subsequence(const uint8_t * sequence, const uint seq_size, uint8_t * extrac
 }
 
 
-int sequence_compare(const uint8_t * seq1, const uint seq1_size,
-											const uint seq1_start, const uint seq1_stop,
-											const uint8_t * seq2, const uint seq2_size,
-											const uint seq2_start, const uint seq2_stop) {
+int sequence_compare(const uint8_t * seq1, const unsigned seq1_size,
+											const unsigned seq1_start, const unsigned seq1_stop,
+											const uint8_t * seq2, const unsigned seq2_size,
+											const unsigned seq2_start, const unsigned seq2_stop) {
 
 	// If inequal size
 	if (seq1_stop - seq1_start != seq2_stop - seq2_start)
 		return (seq1_stop - seq1_start) < (seq2_stop - seq2_start) ? -1 : 1;
 
 	// Extraction of the subsequences, right aligned (subsequence() needs one more byte)
-	uint subseq_size = seq1_stop - seq1_start + 1;
-	uint subseq_bytes = (subseq_size + 3) / 4;
+	unsigned subseq_size = seq1_stop - seq1_start + 1;
+	unsigned subseq_bytes = (subseq_size + 3) / 4;
 
 	// Stack memory for the usual sizes (up to 120 nucleotides)
 	uint8_t local1[32], local2[32];
@@ -106,7 +106,7 @@ int sequence_compare(const uint8_t * seq1, const uint seq1_size,
 		return_val = (subseq1[0] & mask) < (subseq2[0] & mask) ? -1 : 1;
 
 	// All following bytes
-	for (uint b=1 ; b<subseq_bytes and return_val==0 ; b++) {
+	for (unsigned b=1 ; b<subseq_bytes and return_val==0 ; b++) {
 		if (subseq1[b] != subseq2[b]) {
 			return_val = subseq1[b] < subseq2[b] ? -1 : 1;
 		}
@@ -397,7 +397,7 @@ struct ValuesWindow {
  * moves it to the next one), kmer_minimizer(start, value, multiple, leftmost) computes the
  * minimizer of the kmer at start (kmer_minimizer_compute()). */
 template <typename Window, typename KmerMinimizer>
-static vector<skmer> split_skmers(Window & window, uint k, uint m, uint seq_size, KmerMinimizer kmer_minimizer) {
+static vector<skmer> split_skmers(Window & window, unsigned k, unsigned m, unsigned seq_size, KmerMinimizer kmer_minimizer) {
 	uint64_t unused_mini = 0;
 	bool unused_multi = false;
 	uint64_t unused_leftmost = 0;
@@ -522,7 +522,7 @@ static vector<skmer> split_skmers(Window & window, uint k, uint m, uint seq_size
 }
 
 
-vector<skmer> MinimizerSearcher::get_skmers(const uint8_t * seq, const uint seq_size) {
+vector<skmer> MinimizerSearcher::get_skmers(const uint8_t * seq, const unsigned seq_size) {
 	// Forward and reverse values of all the m-mers of the sequence, for the minimizers of kmers
 	// computed again
 	auto fill_values = [&]() {
@@ -563,15 +563,15 @@ vector<skmer> MinimizerSearcher::get_skmers(const uint8_t * seq, const uint seq_
 }
 
 
-vector<skmer> MinimizerSearcher::get_skmers_old(const uint8_t * seq, const uint seq_size) {
+vector<skmer> MinimizerSearcher::get_skmers_old(const uint8_t * seq, const unsigned seq_size) {
 	this->compute_candidates(seq, seq_size);
-	uint nb_kmers = seq_size - k + 1;
+	unsigned nb_kmers = seq_size - k + 1;
 	this->compute_minimizers(nb_kmers);
 	this->compute_skmers(nb_kmers);
 
 	vector<skmer> skmers(this->skmers.size(), {0,0,0,0});
 
-	for (uint sk_idx=0 ; sk_idx<this->skmers.size() ; sk_idx++) {
+	for (unsigned sk_idx=0 ; sk_idx<this->skmers.size() ; sk_idx++) {
 		uint64_t start = this->skmers[sk_idx].first;
 		skmers[sk_idx].start_position = start;
 		skmers[sk_idx].stop_position = this->skmers[sk_idx].second;
@@ -589,7 +589,7 @@ vector<skmer> MinimizerSearcher::get_skmers_old(const uint8_t * seq, const uint 
 }
 
 
-void MinimizerSearcher::compute_candidates(const uint8_t * seq, const uint seq_size) {
+void MinimizerSearcher::compute_candidates(const uint8_t * seq, const unsigned seq_size) {
 	if (seq_size > this->max_seq_size) {
 		this->max_seq_size = seq_size;
 		this->mini_buffer.resize((max_seq_size - m + 1) * 2, 0);
@@ -597,28 +597,28 @@ void MinimizerSearcher::compute_candidates(const uint8_t * seq, const uint seq_s
 		this->mini_pos.resize(this->max_seq_size - k + 1, 0);
 	}
 
-	uint offset = (4 - (seq_size % 4)) % 4;
+	unsigned offset = (4 - (seq_size % 4)) % 4;
 	uint64_t current_value = 0;
 	uint64_t current_rev_value = 0;
 	// Compute prefix of first candidate
-	for (uint i=0 ; i<this->m-1 ; i++) {
-		uint idx = offset + i;
-		uint byte_idx = idx/4;
-		uint nucl_shift = 3 - (idx % 4);
+	for (unsigned i=0 ; i<this->m-1 ; i++) {
+		unsigned idx = offset + i;
+		unsigned byte_idx = idx/4;
+		unsigned nucl_shift = 3 - (idx % 4);
 
-		uint nucl = (seq[byte_idx] >> (nucl_shift * 2)) & 0b11;
+		unsigned nucl = (seq[byte_idx] >> (nucl_shift * 2)) & 0b11;
 		current_value = (current_value << 2) + nucl;
 		current_rev_value = (current_rev_value >> 2) + (this->rc.reverse[nucl] << (2 * (this->m - 1)));
 	}
 	
 	// Compute minimizer candidates
 	uint64_t m_mask = (1 << (this->m*2)) - 1;
-	for (uint i=this->m-1, kmer_idx=0 ; i<seq_size ; i++, kmer_idx++) {
-		uint idx = offset + i;
-		uint byte_idx = idx/4;
-		uint nucl_shift = 3 - (idx % 4);
+	for (unsigned i=this->m-1, kmer_idx=0 ; i<seq_size ; i++, kmer_idx++) {
+		unsigned idx = offset + i;
+		unsigned byte_idx = idx/4;
+		unsigned nucl_shift = 3 - (idx % 4);
 
-		uint nucl = (seq[byte_idx] >> (nucl_shift * 2)) & 0b11;
+		unsigned nucl = (seq[byte_idx] >> (nucl_shift * 2)) & 0b11;
 		current_value = ((current_value << 2) + nucl) & m_mask;
 		current_rev_value = (current_rev_value >> 2) + this->nucl_rev[idx%4][seq[byte_idx]];//(this->rc.reverse[nucl] << (2 * (m - 1)));
 		this->mini_buffer[kmer_idx] = current_value;
@@ -627,10 +627,10 @@ void MinimizerSearcher::compute_candidates(const uint8_t * seq, const uint seq_s
 }
 
 
-void MinimizerSearcher::compute_minimizers(const uint nb_kmers) {
+void MinimizerSearcher::compute_minimizers(const unsigned nb_kmers) {
     // Compute the minimizer of each sliding window of size k - m
-    uint max_nb_candidates = this->mini_buffer.size()/2;
-    for (uint i=0 ; i<nb_kmers ; i++) {
+    unsigned max_nb_candidates = this->mini_buffer.size()/2;
+    for (unsigned i=0 ; i<nb_kmers ; i++) {
         auto smallest_fwd = min_element(
 			this->mini_buffer.begin() + i,
 			this->mini_buffer.begin()+i+(k-m)+1
@@ -676,11 +676,11 @@ void MinimizerSearcher::compute_minimizers(const uint nb_kmers) {
     }
 }
 
-void MinimizerSearcher::compute_skmers(const uint nb_kmers) {
+void MinimizerSearcher::compute_skmers(const unsigned nb_kmers) {
 	this->skmers.clear();
 
-	uint last_mini_start = 0;
-	for (uint idx=1 ; idx<nb_kmers ; idx++) {
+	unsigned last_mini_start = 0;
+	for (unsigned idx=1 ; idx<nb_kmers ; idx++) {
 		if (this->mini_pos[idx] != this->mini_pos[last_mini_start]) {
 			this->skmers.emplace_back(last_mini_start, idx - 1 + this->k - 1);
 			last_mini_start = idx;
@@ -690,21 +690,21 @@ void MinimizerSearcher::compute_skmers(const uint nb_kmers) {
 }
 
 
-uint64_t seq_to_uint(const uint8_t * seq, uint seq_size) {
-	uint nucl_to_extract = seq_size;
+uint64_t seq_to_uint(const uint8_t * seq, unsigned seq_size) {
+	unsigned nucl_to_extract = seq_size;
 	if (nucl_to_extract > 32)
 		nucl_to_extract = 32;
 
-	uint seq_offset = (4 - (seq_size % 4)) % 4;
-	uint seq_bytes = (seq_size + 3) / 4;
-	uint useless_seq_nucl = seq_size - nucl_to_extract;
+	unsigned seq_offset = (4 - (seq_size % 4)) % 4;
+	unsigned seq_bytes = (seq_size + 3) / 4;
+	unsigned useless_seq_nucl = seq_size - nucl_to_extract;
 
-	uint suff_offset = (4 - (nucl_to_extract % 4)) % 4;
-	uint mask = (1 << (2 * (4 - suff_offset))) - 1;
-	uint suff_first_byte = (seq_offset + useless_seq_nucl) / 4;
+	unsigned suff_offset = (4 - (nucl_to_extract % 4)) % 4;
+	unsigned mask = (1 << (2 * (4 - suff_offset))) - 1;
+	unsigned suff_first_byte = (seq_offset + useless_seq_nucl) / 4;
 
 	uint64_t val = seq[suff_first_byte] & mask;
-	for (uint idx=suff_first_byte+1 ; idx<seq_bytes ; idx++) {
+	for (unsigned idx=suff_first_byte+1 ; idx<seq_bytes ; idx++) {
 		val <<= 8;
 		val += seq[idx];
 	}
@@ -713,35 +713,35 @@ uint64_t seq_to_uint(const uint8_t * seq, uint seq_size) {
 }
 
 
-uint64_t subseq_to_uint(const uint8_t * seq, uint seq_size, uint start_nucl, uint end_nucl) {
+uint64_t subseq_to_uint(const uint8_t * seq, unsigned seq_size, unsigned start_nucl, unsigned end_nucl) {
 	// Trunkate too long sequences
 	if (end_nucl - start_nucl + 1 > 32)
 		start_nucl = end_nucl - 31;
 
 	// Determine boundary bytes
-	uint seq_offset = (4 - (seq_size % 4)) % 4;
-	uint first_sub_byte = (seq_offset + start_nucl) / 4;
-	uint last_sub_byte = (seq_offset + end_nucl) / 4;
+	unsigned seq_offset = (4 - (seq_size % 4)) % 4;
+	unsigned first_sub_byte = (seq_offset + start_nucl) / 4;
+	unsigned last_sub_byte = (seq_offset + end_nucl) / 4;
 
 	if (first_sub_byte == last_sub_byte) {
 		uint64_t val = seq[first_sub_byte];
-		uint shift = 2 * (3 - (seq_offset + end_nucl) % 4);
-		uint mask = (1 << ((end_nucl - start_nucl + 1) * 2)) - 1;
+		unsigned shift = 2 * (3 - (seq_offset + end_nucl) % 4);
+		unsigned mask = (1 << ((end_nucl - start_nucl + 1) * 2)) - 1;
 		return (val >> shift) & mask;
 	}
 
 	// First byte integration
-	uint mask = (1 << (2 * (4 - ((seq_offset + start_nucl) % 4)))) - 1;
+	unsigned mask = (1 << (2 * (4 - ((seq_offset + start_nucl) % 4)))) - 1;
 	uint64_t sub_val = seq[first_sub_byte] & mask;
 
 	// Middle bytes
-	for (uint b=first_sub_byte+1 ; b<last_sub_byte ; b++) {
+	for (unsigned b=first_sub_byte+1 ; b<last_sub_byte ; b++) {
 		sub_val <<= 8;
 		sub_val += seq[b];
 	}
 
 	// End byte
-	uint last_shift = (seq_size - end_nucl - 1) % 4;
+	unsigned last_shift = (seq_size - end_nucl - 1) % 4;
 	uint8_t end_byte = seq[last_sub_byte] >> (2 * last_shift);
 	sub_val <<= 2 * (4 - last_shift);
 	sub_val += end_byte;
@@ -750,8 +750,8 @@ uint64_t subseq_to_uint(const uint8_t * seq, uint seq_size, uint start_nucl, uin
 }
 
 
-void uint_to_seq(uint seq, uint8_t * bin_seq, uint size) {
-	uint seq_bytes = (size + 3) / 4;
+void uint_to_seq(unsigned seq, uint8_t * bin_seq, unsigned size) {
+	unsigned seq_bytes = (size + 3) / 4;
 
 	for (int idx=seq_bytes-1 ; idx>=0 ; idx--) {
 		bin_seq[idx] = seq & 0b11111111;

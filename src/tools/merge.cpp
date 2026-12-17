@@ -49,7 +49,7 @@ void Merge::merge(const vector<Kff_file *> & files, string output) {
 	uint8_t global_encoding[4];
 
 	// Read the encoding of the first file and push it as outcoding
-	for (uint i=0 ; i<4 ; i++)
+	for (unsigned i=0 ; i<4 ; i++)
 		global_encoding[i] = files[0]->encoding[i];
 	
 	// Write header of the output
@@ -73,7 +73,7 @@ void Merge::merge(const vector<Kff_file *> & files, string output) {
 	// Append each file one by one
 	for (Kff_file * infile : files) {
 		// Encoding verification
-		for (uint i=0 ; i<4 ; i++) {
+		for (unsigned i=0 ; i<4 ; i++) {
 			if (infile->encoding[i] != global_encoding[i]) {
 				cerr << "Wrong encoding for file " << infile->filename << endl;
 				cerr << "Its nucleotide encoding is different from previous kff files." << endl;

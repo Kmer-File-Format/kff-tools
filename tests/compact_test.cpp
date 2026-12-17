@@ -14,8 +14,8 @@ const lest::test module[] = {
     CASE("Greedy compaction") {
 
         cout << "Test greedy compaction functions k=5, m=3" << endl;
-        uint k = 5;
-        uint m = 3;
+        unsigned k = 5;
+        unsigned m = 3;
         
         uint8_t seq[3];
         uint8_t data[2];
@@ -94,8 +94,8 @@ const lest::test module[] = {
     CASE( "Sorted compaction" ) {
 
         cout << "Test sorted compaction functions k=5, m=3" << endl;
-        uint k = 5;
-        uint m = 3;
+        unsigned k = 5;
+        unsigned m = 3;
         
         uint8_t seq[3] = {0, 0, 0};
 

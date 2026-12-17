@@ -264,7 +264,7 @@ const lest::test module[] = {
 		for (size_t n = 1; n <= 16; n++) {
 			string s = random_seq(rnd, n);
 			Bytes b((n + 3) / 4, 0xff);
-			uint_to_seq((uint)value(s), b.data(), n);
+			uint_to_seq((unsigned)value(s), b.data(), n);
 			EXPECT( b == encode(s) );
 		}
 	},
@@ -287,9 +287,9 @@ const lest::test module[] = {
 
 	CASE("Super-kmers are contiguous and all their kmers contain the minimizer") {
 		mt19937 rnd(11);
-		const uint ks[] = {5, 8, 11, 15, 21, 31};
-		for (uint k : ks)
-			for (uint m = 2; m < k && m <= 12; m += 3)
+		const unsigned ks[] = {5, 8, 11, 15, 21, 31};
+		for (unsigned k : ks)
+			for (unsigned m = 2; m < k && m <= 12; m += 3)
 				for (int test = 0; test < 20; test++) {
 					size_t n = k + rnd() % 150;
 					string s = random_seq(rnd, n);
