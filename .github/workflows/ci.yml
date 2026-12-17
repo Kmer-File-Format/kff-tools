@@ -1,0 +1,36 @@
+# Continuous integration: build kff-tools and run its unit and functional tests (ctest) on Linux
+# (GCC, Clang) and macOS (Apple Clang). The large functional suite (tests/functional) needs
+# external data and is run by hand.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux GCC
+            os: ubuntu-latest
+            cmake_options: -DCMAKE_CXX_COMPILER=g++
+          - name: Linux Clang
+            os: ubuntu-latest
+            cmake_options: -DCMAKE_CXX_COMPILER=clang++
+          - name: macOS Clang
+            os: macos-latest
+            cmake_options: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_options }}
+      - name: Build
+        run: cmake --build build --parallel 4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
