@@ -1,5 +1,7 @@
-#include <vector>
+#include <algorithm>
+#include <random>
 #include <string>
+#include <vector>
 
 #include "shuffle.hpp"
 
@@ -140,8 +142,8 @@ void Shuffle::shuffle(string input, string output) {
                     }
 
                     // Shuffle the vector (same permutation as when shuffling the blocks themselves)
-                    std::srand(std::time(0));
-                    random_shuffle(blocks.begin(),blocks.end());
+                    // (std::random_shuffle was removed in C++17)
+                    std::shuffle(blocks.begin(), blocks.end(), std::mt19937(std::random_device{}()));
 
                     // Write the vector to out block
                     const uint8_t * bytes = blocks_bytes.data();
