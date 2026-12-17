@@ -1,4 +1,4 @@
-// MinimizerSearcher::get_skmers() compared with the version of kff-tools fc989d2 (copied below,
+// MinimizerSearcher::get_skmers() compared with the version of kff-tools 797b247 (copied below,
 // with its kmer_minimizer_compute()), on random and low complexity sequences.
 
 #include <random>

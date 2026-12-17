@@ -15,7 +15,7 @@ using namespace std;
 
 namespace {
 
-/** Original polish_sort() (kff-tools 83fff4d), num_kmer_nucl = k - m */
+/** Original polish_sort() (kff-tools ec37860), num_kmer_nucl = k - m */
 vector<vector<uint8_t *> > reference_polish_sort(const vector<vector<uint8_t *> > & matrix , const vector<vector<pair<uint64_t, uint64_t> > > & pairs, size_t num_kmer_nucl) {
 	// Index the kmer columns
 	unordered_map<uint8_t *, size_t> columns;

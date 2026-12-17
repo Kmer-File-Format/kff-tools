@@ -6,13 +6,13 @@ k = 21, 31 and 63) and record the SHA-256 of every output file and of the
 standard output. Comparing these hashes with `reference.tsv` proves that a
 modified version still produces **bit-identical** outputs.
 
-`reference.tsv` was produced by kff-tools `83fff4d` (optimisations and
-fixes) with kff-cpp-api `b733a09`. Its times and memory peaks were measured
+`reference.tsv` was produced by kff-tools `ec37860` (optimisations and
+fixes) with kff-cpp-api `68c66dd`. Its times and memory peaks were measured
 on an Intel Core Ultra 7 165H on AC power, with no other load, and are only
 indicative.
 
 `reference_9b90270.tsv` holds the outputs of the version before the
-optimisations and fixes (kff-tools `9b90270`, kff-cpp-api `49dd236`), with
+optimisations and fixes (kff-tools `9b90270`, kff-cpp-api `912284e`), with
 their k-mer content. The fixes changed the bytes of 12 outputs (choice of the
 bucket of some k-mers, and the outputs computed from these files) but their
 k-mer content is the same, except for `compact_s_kmers_k63`: the previous

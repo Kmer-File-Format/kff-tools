@@ -1,4 +1,4 @@
-// pair_kmers() compared with the version of kff-tools 3124a11 (copied below), on random columns
+// pair_kmers() compared with the version of kff-tools 2130b3e (copied below), on random columns
 // with many overlapping kmers and hash collisions.
 
 #include <algorithm>

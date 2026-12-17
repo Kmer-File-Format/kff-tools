@@ -1,4 +1,4 @@
-// greedy_assembly() compared with the version of kff-tools 5cb3b8f (copied below), on random
+// greedy_assembly() compared with the version of kff-tools e60b7fb (copied below), on random
 // columns with runs of equal kmers, kmers sharing their suffix and overlapping kmers.
 
 #include <algorithm>
@@ -106,7 +106,7 @@ vector<uint8_t> greedy_kmer(mt19937_64 & rnd, const vector<uint8_t> & nucleotide
 	return kmer;
 }
 
-/** Original pairs_to_paths() (kff-tools 3522bd5) */
+/** Original pairs_to_paths() (kff-tools 4722000) */
 vector<vector<uint8_t *> > reference_pairs_to_paths(const vector<pair<uint8_t *, uint8_t *> > & to_compact, Compact & comp) {
 	vector<vector<uint8_t *> > paths;
 	// Path of the last kmer of each path, indexed by the position of the kmer in the kmer
